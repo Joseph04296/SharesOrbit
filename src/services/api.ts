@@ -1,0 +1,36 @@
+import { Order, Stock, PortfolioHolding, Transaction } from '@/types';
+import { mockStocks, mockPortfolio, mockTransactions } from './mockData';
+import { NewOrder, orderStore } from './orders';
+
+const LATENCY_MS = 400;
+
+function delay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+export const api = {
+  async getStocks(): Promise<Stock[]> {
+    await delay(LATENCY_MS);
+    return mockStocks;
+  },
+
+  async getPortfolio(): Promise<PortfolioHolding[]> {
+    await delay(LATENCY_MS);
+    return mockPortfolio;
+  },
+
+  async getTransactions(): Promise<Transaction[]> {
+    await delay(LATENCY_MS);
+    return mockTransactions;
+  },
+
+  async getOrders(): Promise<Order[]> {
+    await delay(LATENCY_MS);
+    return orderStore.getOrders();
+  },
+
+  async placeOrder(input: NewOrder): Promise<Order> {
+    await delay(LATENCY_MS);
+    return orderStore.placeOrder(input);
+  },
+};

@@ -1,0 +1,28 @@
+import type { Activity, MarketIndex, PortfolioSummary, Stock } from '@/types';
+
+import {
+  mockActivities,
+  mockMarketIndex,
+  mockPortfolioSummary,
+  mockStocks,
+} from './mockData';
+
+/** Short delay keeps the demo loading states visible without a backend. */
+function respond<T>(data: T): Promise<T> {
+  return new Promise((resolve) => setTimeout(() => resolve(data), 250));
+}
+
+export const dashboardService = {
+  getPortfolioSummary(): Promise<PortfolioSummary> {
+    return respond(mockPortfolioSummary);
+  },
+  getMarketIndex(): Promise<MarketIndex> {
+    return respond(mockMarketIndex);
+  },
+  getWatchlist(): Promise<Stock[]> {
+    return respond(mockStocks);
+  },
+  getActivities(): Promise<Activity[]> {
+    return respond(mockActivities);
+  },
+};

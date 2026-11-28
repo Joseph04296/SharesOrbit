@@ -1,18 +1,58 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+const MIN_SPLASH_MS = 2500;
+const SPLASH_FAILSAFE_MS = 5000;
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  // Always show the native splash for at least MIN_SPLASH_MS.
+  useEffect(() => {
+    if (!fontsLoaded && !fontError) return;
+
+    const timer = setTimeout(() => SplashScreen.hide(), MIN_SPLASH_MS);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded, fontError]);
+
+  // Hard fallback: if font loading stalls, still release the splash screen.
+  useEffect(() => {
+    const failsafe = setTimeout(() => SplashScreen.hide(), SPLASH_FAILSAFE_MS);
+    return () => clearTimeout(failsafe);
+  }, []);
+
+  if (!fontsLoaded && !fontError) {
+    return null;
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="statements" />
+        <Stack.Screen name="stock" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style="dark" />
+    </>
   );
 }
