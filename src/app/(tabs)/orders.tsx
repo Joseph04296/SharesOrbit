@@ -146,7 +146,7 @@ export default function OrdersScreen() {
           )}
 
           <Text style={styles.footnote}>
-            Illustrative demonstration orders. InvestLink does not execute trades; all
+            Illustrative demonstration orders. SharesOrbit does not execute trades; all
             transactions are handled by your licensed stockbroker.
           </Text>
         </ContentContainer>

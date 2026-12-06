@@ -3,7 +3,7 @@ import { PerformancePoint, DividendPayment, HoldingTransaction, InstrumentInfo, 
 export const mockUser: User = {
   id: 'usr-001',
   fullName: 'Joseph Kamwendo',
-  email: 'joseph.kamwendo@investlink.mw',
+  email: 'joseph.kamwendo@sharesorbit.mw',
   accountNumber: 'MW-IL-004821',
 };
 

@@ -199,7 +199,7 @@ export default function StockDetailScreen() {
             <Text style={styles.formTitle}>New buy instruction</Text>
             <Text style={styles.formHint}>
               At the illustrative price of {formatMwk(stock.price)} per share. Submitted to
-              your stockbroker for review — no trade is executed by InvestLink.
+              your stockbroker for review — no trade is executed by SharesOrbit.
             </Text>
             <Text style={styles.fieldLabel}>Units</Text>
             <TextInput

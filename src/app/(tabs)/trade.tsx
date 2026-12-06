@@ -199,7 +199,7 @@ export default function TradeScreen() {
             {orderType === 'buy' ? 'Buy' : 'Sell'} instruction — {stock.symbol}
           </Text>
           <Text style={styles.hint}>
-            Submitted to your stockbroker for review — no trade is executed by InvestLink.
+            Submitted to your stockbroker for review — no trade is executed by SharesOrbit.
           </Text>
           {holding ? (
             <Text style={styles.holdingNote}>You hold {holding.units} {stock.symbol} units.</Text>

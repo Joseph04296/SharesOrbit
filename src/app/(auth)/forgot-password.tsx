@@ -36,7 +36,7 @@ export default function ForgotPasswordScreen() {
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AuthHeader
           title="Reset your password"
-          subtitle="Enter the email linked to your InvestLink account and we will send you instructions to set a new password."
+          subtitle="Enter the email linked to your SharesOrbit account and we will send you instructions to set a new password."
         />
 
         {sent ? (

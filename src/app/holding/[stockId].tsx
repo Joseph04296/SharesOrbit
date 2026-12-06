@@ -199,7 +199,7 @@ export default function HoldingDetailsScreen() {
               {instruction === 'buy' ? 'New buy instruction' : 'New sell instruction'}
             </Text>
             <Text style={styles.formHint}>
-              Submitted to your stockbroker for review — no trade is executed by InvestLink.
+              Submitted to your stockbroker for review — no trade is executed by SharesOrbit.
             </Text>
             <Text style={styles.fieldLabel}>Units</Text>
             <TextInput

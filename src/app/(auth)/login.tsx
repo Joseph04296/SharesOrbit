@@ -106,7 +106,7 @@ export default function LoginScreen() {
         <Button title="Sign In" onPress={handleSignIn} loading={loading} style={styles.submit} />
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>New to InvestLink? </Text>
+          <Text style={styles.footerText}>New to SharesOrbit? </Text>
           <Link href="/register" asChild>
             <Text style={styles.footerLink}>Create an account</Text>
           </Link>

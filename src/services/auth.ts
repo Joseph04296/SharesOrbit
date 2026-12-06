@@ -11,7 +11,7 @@ const LATENCY_MS = 900;
 const ACCOUNTS_KEY = 'investlink.accounts.v1';
 const REMEMBERED_EMAIL_KEY = 'investlink.remembered-email.v1';
 const SESSION_KEY = 'investlink.session.v1';
-const DEMO_EMAIL = 'demo@investlink.mw';
+const DEMO_EMAIL = 'demo@sharesorbit.mw';
 const DEMO_PASSWORD = 'Demo1234';
 
 interface RegisteredAccount {
@@ -62,7 +62,7 @@ async function readAccounts(): Promise<RegisteredAccount[]> {
       const email = normalizeEmail(account.email);
       return {
         id: typeof account.id === 'string' ? account.id : `usr-${email}`,
-        fullName: typeof account.fullName === 'string' ? account.fullName : 'InvestLink User',
+        fullName: typeof account.fullName === 'string' ? account.fullName : 'SharesOrbit User',
         email,
         phone: typeof account.phone === 'string' ? account.phone : '',
         password: typeof account.password === 'string' ? account.password : '',
