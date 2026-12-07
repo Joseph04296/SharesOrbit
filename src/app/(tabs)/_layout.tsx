@@ -1,10 +1,8 @@
 import { Tabs } from 'expo-router';
 import { View, StyleSheet } from 'react-native';
 import {
-  ArrowLeftRight,
   Home as HomeIcon,
   Briefcase,
-  ClipboardList,
   LineChart,
   User,
 } from 'lucide-react-native';
@@ -59,31 +57,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="portfolio"
-        options={{
-          title: 'Portfolio',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <Briefcase size={21} color={color} strokeWidth={focused ? 2.2 : 1.8} />
-            </TabIcon>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="orders"
-        options={{
-          title: 'Orders',
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <ClipboardList size={21} color={color} strokeWidth={focused ? 2.2 : 1.8} />
-            </TabIcon>
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="market"
         options={{
-          title: 'Markets',
+          title: 'Market',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
               <LineChart size={21} color={color} strokeWidth={focused ? 2.2 : 1.8} />
@@ -92,12 +68,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="trade"
+        name="portfolio"
         options={{
-          title: 'Trade',
+          title: 'Portfolio',
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
-              <ArrowLeftRight size={21} color={color} strokeWidth={focused ? 2.2 : 1.8} />
+              <Briefcase size={21} color={color} strokeWidth={focused ? 2.2 : 1.8} />
             </TabIcon>
           ),
         }}

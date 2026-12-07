@@ -71,6 +71,7 @@ export default function RootLayout() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="statements" />
         <Stack.Screen name="stock" />
+        <Stack.Screen name="trade" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />

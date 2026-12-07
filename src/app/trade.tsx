@@ -202,7 +202,20 @@ function TradeFlow({
                 <ChevronLeft size={20} color={Colors.text.primary} />
                 <Text style={styles.backText}>{step === 'confirmation' ? 'New instruction' : 'Edit instruction'}</Text>
               </Pressable>
-            ) : null}
+            ) : (
+              <Pressable
+                onPress={() => {
+                  if (router.canGoBack()) router.back();
+                  else router.replace('/home');
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Close trade"
+                style={({ pressed }) => [styles.backRow, pressed && styles.pressed]}
+              >
+                <ChevronLeft size={20} color={Colors.text.primary} />
+                <Text style={styles.backText}>Back</Text>
+              </Pressable>
+            )}
 
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.subtitle}>
@@ -243,7 +256,7 @@ function TradeFlow({
                     title="View orders"
                     onPress={() => {
                       reset();
-                      router.push('/orders');
+                      router.replace({ pathname: '/portfolio', params: { tab: 'orders' } });
                     }}
                   />
                   <Button
@@ -251,7 +264,7 @@ function TradeFlow({
                     variant="secondary"
                     onPress={() => {
                       reset();
-                      router.push('/home');
+                      router.replace('/home');
                     }}
                   />
                   <Pressable onPress={reset} style={({ pressed }) => [styles.linkAction, pressed && styles.pressed]}>

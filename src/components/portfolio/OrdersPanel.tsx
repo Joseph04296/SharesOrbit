@@ -1,11 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
 
-import { Card, ContentContainer, EmptyState, ErrorState, Skeleton } from '@/components';
-import { DemoBadge } from '@/components/dashboard';
+import { Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { CompanyLogo, OrderStatusBadge } from '@/components/ui';
 import { api, mockStocks } from '@/services';
 import { Colors, FontFamily, Radius, Spacing } from '@/constants';
@@ -118,7 +116,7 @@ function OrdersSkeleton() {
   );
 }
 
-export default function OrdersScreen() {
+export function OrdersPanel() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -156,114 +154,57 @@ export default function OrdersScreen() {
 
   const toggle = (id: string) => setExpandedId((current) => (current === id ? null : id));
 
+  if (loading) return <OrdersSkeleton />;
+  if (error) return <ErrorState message={error} onRetry={() => loadOrders()} />;
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ContentContainer>
-          <Text style={styles.title}>Orders</Text>
-          <Text style={styles.subtitle}>
-            Your buy and sell instructions submitted for broker review.
-          </Text>
+    <View>
+      {pending.length > 0 && (
+        <>
+          <Text style={styles.sectionTitle}>Pending broker review</Text>
+          <Card style={styles.card}>
+            {pending.map((order) => (
+              <OrderRow
+                key={order.id}
+                order={order}
+                expanded={expandedId === order.id}
+                onToggle={() => toggle(order.id)}
+              />
+            ))}
+          </Card>
+        </>
+      )}
 
-          <View style={styles.noticeRow}>
-            <DemoBadge />
-            <Text style={styles.noticeText}>
-              Instructions only — orders are reviewed and executed by your stockbroker.
-            </Text>
-          </View>
+      <Text style={styles.sectionTitle}>Order history</Text>
+      {history.length === 0 ? (
+        <Card style={styles.emptyCard}>
+          <EmptyState
+            title="No reviewed instructions yet"
+            message="Broker-reviewed, rejected or cancelled instructions will appear here."
+          />
+        </Card>
+      ) : (
+        <Card style={styles.card}>
+          {history.map((order) => (
+            <OrderRow
+              key={order.id}
+              order={order}
+              expanded={expandedId === order.id}
+              onToggle={() => toggle(order.id)}
+            />
+          ))}
+        </Card>
+      )}
 
-          {loading ? (
-            <OrdersSkeleton />
-          ) : error ? (
-            <ErrorState message={error} onRetry={() => loadOrders()} />
-          ) : (
-            <>
-              {pending.length > 0 && (
-                <>
-                  <Text style={styles.sectionTitle}>Pending broker review</Text>
-                  <Card style={styles.card}>
-                    {pending.map((order) => (
-                      <OrderRow
-                        key={order.id}
-                        order={order}
-                        expanded={expandedId === order.id}
-                        onToggle={() => toggle(order.id)}
-                      />
-                    ))}
-                  </Card>
-                </>
-              )}
-
-              <Text style={styles.sectionTitle}>Order history</Text>
-              {history.length === 0 ? (
-                <Card style={styles.emptyCard}>
-                  <EmptyState
-                    title="No reviewed instructions yet"
-                    message="Broker-reviewed, rejected or cancelled instructions will appear here."
-                  />
-                </Card>
-              ) : (
-                <Card style={styles.card}>
-                  {history.map((order) => (
-                    <OrderRow
-                      key={order.id}
-                      order={order}
-                      expanded={expandedId === order.id}
-                      onToggle={() => toggle(order.id)}
-                    />
-                  ))}
-                </Card>
-              )}
-            </>
-          )}
-
-          <Text style={styles.footnote}>
-            Illustrative demonstration instructions. SharesOrbit does not execute trades; all
-            transactions are handled by your licensed stockbroker.
-          </Text>
-        </ContentContainer>
-      </ScrollView>
-    </SafeAreaView>
+      <Text style={styles.footnote}>
+        Illustrative demonstration instructions. SharesOrbit does not execute trades; all
+        transactions are handled by your licensed stockbroker.
+      </Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.background.main,
-  },
-  scroll: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xxl,
-  },
-  title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
-  },
-  subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 14,
-    lineHeight: 20,
-    color: Colors.text.secondary,
-    marginTop: 4,
-    marginBottom: Spacing.lg,
-  },
-  noticeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
-  },
-  noticeText: {
-    flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 17,
-    color: Colors.text.secondary,
-  },
   sectionTitle: {
     fontFamily: FontFamily.medium,
     fontSize: 15,
