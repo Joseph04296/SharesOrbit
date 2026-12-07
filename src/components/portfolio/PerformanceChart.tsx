@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   periodActive: {
-    color: Colors.text.inverse,
-    backgroundColor: Colors.primary[600],
+    color: Colors.secondary[700],
+    backgroundColor: Colors.secondary[50],
   },
 });

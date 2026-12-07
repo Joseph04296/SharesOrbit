@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontFamily: FontFamily.bold,
     fontSize: 12,
-    color: Colors.primary[600],
+    color: Colors.text.primary,
   },
   info: {
     flex: 1,
@@ -218,6 +218,6 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
   },
   chipTextActive: {
-    color: Colors.text.inverse,
+    color: Colors.primary[900],
   },
 });

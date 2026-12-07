@@ -31,9 +31,9 @@ export function RecentActivity({ activities }: RecentActivityProps) {
             {item.type === 'dividend' && (
               <ArrowDownLeft size={16} color={Colors.success.main} />
             )}
-            {item.type === 'purchase' && <ArrowUpRight size={16} color={Colors.primary[600]} />}
+            {item.type === 'purchase' && <ArrowUpRight size={16} color={Colors.secondary[700]} />}
             {item.type === 'sale' && <ArrowDownLeft size={16} color={Colors.success.main} />}
-            {item.type === 'statement' && <FileText size={16} color={Colors.primary[600]} />}
+            {item.type === 'statement' && <FileText size={16} color={Colors.text.primary} />}
           </View>
           <View style={styles.info}>
             <Text style={styles.itemTitle}>{item.title}</Text>

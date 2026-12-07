@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { DarkTheme, ThemeProvider } from '@react-navigation/native';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -10,10 +11,25 @@ import {
 } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 
+import { Colors } from '@/constants';
+
 const MIN_SPLASH_MS = 2500;
 const SPLASH_FAILSAFE_MS = 5000;
 
 SplashScreen.preventAutoHideAsync();
+
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: Colors.accent.mint,
+    background: Colors.background.main,
+    card: Colors.background.main,
+    text: Colors.text.primary,
+    border: Colors.border.light,
+    notification: Colors.error.main,
+  },
+};
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -42,8 +58,13 @@ export default function RootLayout() {
   }
 
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
+    <ThemeProvider value={navigationTheme}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Colors.background.main },
+        }}
+      >
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
@@ -52,7 +73,7 @@ export default function RootLayout() {
         <Stack.Screen name="stock" />
         <Stack.Screen name="+not-found" />
       </Stack>
-      <StatusBar style="dark" />
-    </>
+      <StatusBar style="light" />
+    </ThemeProvider>
   );
 }

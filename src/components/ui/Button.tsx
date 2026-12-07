@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.accent.mint,
   },
   primaryPressed: {
-    backgroundColor: '#00D4AA',
-    borderColor: '#00D4AA',
+    backgroundColor: Colors.secondary[600],
+    borderColor: Colors.secondary[600],
   },
   secondary: {
     backgroundColor: Colors.surface.card,

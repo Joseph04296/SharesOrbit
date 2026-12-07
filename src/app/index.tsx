@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   loginPrompt: {
     fontFamily: FontFamily.regular,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.72)',
+    color: Colors.text.secondary,
   },
   loginLink: {
     fontFamily: FontFamily.semiBold,

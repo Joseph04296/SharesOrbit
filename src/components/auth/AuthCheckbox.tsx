@@ -20,7 +20,7 @@ export function AuthCheckbox({ checked, onToggle, label, linkText, onLinkPress }
         accessibilityLabel={label}
         style={({ pressed }) => [styles.box, checked && styles.boxChecked, pressed && { opacity: 0.7 }]}
       >
-        {checked && <Check size={14} color={Colors.text.inverse} />}
+        {checked && <Check size={14} color={Colors.primary[900]} />}
       </Pressable>
       <Text style={styles.label}>
         {label}

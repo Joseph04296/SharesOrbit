@@ -1,79 +1,92 @@
+/**
+ * Dark-first palette.
+ *
+ * Neutrals are built from three brand-dark keys:
+ *   #08090A  page background
+ *   #292929  card / surface
+ *   #676F74  muted icons, outlines and tertiary text
+ *
+ * Mint and cyan accents are unchanged so the SharesOrbit brand still leads.
+ * A few lighter/darker steps are derived from the neutrals for borders,
+ * inset fields and elevation — no new hues.
+ */
 export const Colors = {
-  // Brand accents (Torus-inspired, adapted for light fintech UI)
+  // Brand accents (mint/cyan on near-black surfaces)
   accent: {
     mint: '#00E8BA',
-    mintSoft: '#E6FCF7',
-    mintBorder: '#BFEFE3',
+    mintSoft: 'rgba(0, 232, 186, 0.12)',
+    mintBorder: 'rgba(0, 232, 186, 0.30)',
     cyan: '#75F7FF',
-    cyanSoft: '#EAFDFE',
-    teal: '#008C70',
-    tealSoft: '#E6F5F1',
+    cyanSoft: 'rgba(117, 247, 255, 0.12)',
+    teal: '#00B894',
+    tealSoft: 'rgba(0, 184, 148, 0.12)',
   },
 
-  // Deep teal / primary neutral scale for text, emphasis, and strong UI
+  // Charcoal neutral ramp for text, emphasis, and elevated UI
   primary: {
-    50: '#F0F5F5',
-    100: '#DCE8E9',
-    200: '#B8D1D3',
-    300: '#8FB3B6',
-    400: '#5F8E92',
-    500: '#2F666B',
-    600: '#183337',
-    700: '#12292C',
-    800: '#0C1E20',
-    900: '#001316',
+    50: '#1E1F20',
+    100: '#252627',
+    200: '#2E3031',
+    300: '#3A3C3D',
+    400: '#676F74',
+    500: '#8A9296',
+    600: '#333536',
+    700: '#2A2B2C',
+    800: '#1A1B1C',
+    900: '#08090A',
   },
 
-  // Supporting teal/mint scale for positive highlights and selected states
+  // Supporting mint scale for positive highlights and selected states
   secondary: {
-    50: '#E6FCF7',
-    100: '#C8F7EE',
-    200: '#97EFE0',
+    50: 'rgba(0, 232, 186, 0.12)',
+    100: 'rgba(0, 232, 186, 0.18)',
+    200: 'rgba(0, 232, 186, 0.28)',
     300: '#5FE2CC',
     400: '#2DD4B8',
     500: '#00E8BA',
-    600: '#00B894',
-    700: '#008C70',
-    800: '#006B56',
+    600: '#00D4AA',
+    700: '#00E8BA',
+    800: '#00C29B',
     900: '#004D3E',
   },
 
   background: {
-    light: '#F5F8F8',
-    main: '#F5F8F8',
-    dark: '#EDF3F3',
+    light: '#131415',
+    main: '#08090A',
+    dark: '#000000',
   },
   surface: {
-    card: '#FFFFFF',
-    white: '#FFFFFF',
-    muted: '#F7FBFB',
-    subtle: '#F2F7F7',
+    card: '#292929',
+    white: '#F5F7F7',
+    muted: '#232425',
+    subtle: '#1F2021',
   },
   text: {
-    primary: '#183337',
-    secondary: '#687C7E',
-    muted: '#657A7C',
+    primary: '#F5F7F7',
+    secondary: '#B4BBBE',
+    muted: '#8A9296',
+    subtle: '#676F74',
     inverse: '#FFFFFF',
   },
   border: {
-    light: '#E5EEEE',
-    default: '#D6E3E3',
-    strong: '#B8CCCC',
+    light: 'rgba(255, 255, 255, 0.07)',
+    default: 'rgba(255, 255, 255, 0.12)',
+    strong: '#676F74',
   },
   success: {
-    light: '#E8F8F1',
-    main: '#008C70',
-    dark: '#006B56',
+    light: 'rgba(0, 232, 186, 0.12)',
+    main: '#00E8BA',
+    dark: '#7CF0D9',
   },
   warning: {
-    light: '#FFF6E5',
-    main: '#C77700',
-    dark: '#955A00',
+    light: 'rgba(255, 183, 77, 0.14)',
+    main: '#F5B24A',
+    dark: '#FFD79A',
   },
   error: {
-    light: '#FDECEC',
-    main: '#D64545',
-    dark: '#A93232',
+    light: 'rgba(255, 107, 107, 0.14)',
+    main: '#FF6B6B',
+    dark: '#FFB3B3',
   },
 } as const;
 

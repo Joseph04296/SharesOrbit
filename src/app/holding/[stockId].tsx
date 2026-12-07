@@ -173,7 +173,7 @@ export default function HoldingDetailsScreen() {
             accessibilityLabel="Buy instruction"
             style={({ pressed }) => [styles.actionButton, styles.buyButton, pressed && { opacity: 0.85 }]}
           >
-            <ArrowUpRight size={18} color={Colors.text.inverse} />
+            <ArrowUpRight size={18} color={Colors.primary[900]} />
             <Text style={[styles.actionText, styles.buyActionText]}>Buy Instruction</Text>
           </Pressable>
           <Pressable
@@ -259,7 +259,7 @@ export default function HoldingDetailsScreen() {
                   ]}
                 >
                   {t.type === 'purchase' ? (
-                    <ArrowUpRight size={15} color={Colors.primary[600]} />
+                    <ArrowUpRight size={15} color={Colors.text.primary} />
                   ) : (
                     <ArrowDownLeft size={15} color={Colors.success.main} />
                   )}

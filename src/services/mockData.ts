@@ -88,10 +88,10 @@ export const mockMarketIndex: MarketIndex = {
 };
 
 export const mockAllocation: AllocationSlice[] = [
-  { label: 'Financials', percent: 45, color: '#183337' },
-  { label: 'Consumer Goods', percent: 25, color: '#008C70' },
-  { label: 'Property', percent: 20, color: '#75F7FF' },
-  { label: 'Tourism', percent: 10, color: '#00E8BA' },
+  { label: 'Financials', percent: 45, color: '#00E8BA' },
+  { label: 'Consumer Goods', percent: 25, color: '#75F7FF' },
+  { label: 'Property', percent: 20, color: '#00A88F' },
+  { label: 'Tourism', percent: 10, color: '#676F74' },
 ];
 
 export const mockActivities: Activity[] = [

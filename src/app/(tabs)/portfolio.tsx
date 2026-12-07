@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
   },
   chipTextActive: {
-    color: Colors.text.inverse,
+    color: Colors.primary[900],
   },
   sortWrap: {
     flexDirection: 'row',

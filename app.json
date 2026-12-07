@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/SharesOrbit Symbol.png",
     "scheme": "sharesorbit",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "icon": "./assets/expo.icon"
@@ -32,8 +32,8 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/SharesOrbit Fintech Logo.png",
+          "backgroundColor": "#08090A",
+          "image": "./assets/images/white SharesOrbit Fintech Orbit Logo.png",
           "imageWidth": 220,
           "resizeMode": "contain"
         }

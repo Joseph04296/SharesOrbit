@@ -184,7 +184,7 @@ export default function StockDetailScreen() {
           accessibilityLabel="Create buy instruction"
           style={({ pressed }) => [styles.buyButton, pressed && { opacity: 0.85 }]}
         >
-          <ArrowUpRight size={18} color={Colors.text.inverse} />
+          <ArrowUpRight size={18} color={Colors.primary[900]} />
           <Text style={styles.buyButtonText}>Buy Instruction</Text>
         </Pressable>
 
