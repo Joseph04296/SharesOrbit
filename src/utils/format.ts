@@ -39,6 +39,11 @@ export function formatSignedMwk(amount: number): string {
   return `${sign}${formatMwk(Math.abs(amount))}`;
 }
 
+/** Derives a short, human-readable reference from an order id. */
+export function formatOrderRef(id: string): string {
+  return `SO-${id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}`;
+}
+
 /** Formats an ISO date string as e.g. 24 Nov 2026. */
 export function formatDate(value: string): string {
   const date = new Date(value);

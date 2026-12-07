@@ -1,74 +1,96 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Briefcase, TrendingUp, TrendingDown, FileText } from 'lucide-react-native';
+import { useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text } from 'react-native';
+import { ArrowDownLeft, ArrowUpRight, Briefcase, FileText } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Card } from '@/components';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+
+import { Colors, Spacing, FontFamily } from '@/constants';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const ACTIONS = [
-  { label: 'Portfolio', icon: Briefcase, href: '/portfolio' as const },
-  { label: 'Buy Shares', icon: TrendingUp, href: '/trade?type=buy' as const },
-  { label: 'Sell Shares', icon: TrendingDown, href: '/trade?type=sell' as const },
-  { label: 'Statements', icon: FileText, href: '/statements' as const },
+  { label: 'Buy', icon: ArrowUpRight, href: '/trade?type=buy' as const, tint: Colors.accent.mint },
+  { label: 'Sell', icon: ArrowDownLeft, href: '/trade?type=sell' as const, tint: Colors.text.primary },
+  { label: 'Portfolio', icon: Briefcase, href: '/portfolio' as const, tint: Colors.accent.cyan },
+  { label: 'Statements', icon: FileText, href: '/statements' as const, tint: Colors.text.primary },
 ];
 
-export function QuickActions() {
+function ActionButton({
+  label,
+  icon: Icon,
+  href,
+  tint,
+  reduceMotion,
+}: {
+  label: string;
+  icon: typeof ArrowUpRight;
+  href: '/trade?type=buy' | '/trade?type=sell' | '/portfolio' | '/statements';
+  tint: string;
+  reduceMotion: boolean;
+}) {
   const router = useRouter();
+  const [scale] = useState(() => new Animated.Value(1));
+
+  const pressIn = () => {
+    if (reduceMotion) return;
+    Animated.spring(scale, { toValue: 0.96, useNativeDriver: true, speed: 50, bounciness: 0 }).start();
+  };
+  const pressOut = () => {
+    if (reduceMotion) return;
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
+  };
 
   return (
-    <Card style={styles.card}>
-      <Text style={styles.title}>Quick actions</Text>
-      <View style={styles.row}>
-        {ACTIONS.map(({ label, icon: Icon, href }) => (
-          <Pressable
-            key={label}
-            onPress={() => router.push(href)}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}
-          >
-            <View style={styles.iconWrap}>
-              <Icon size={20} color={Colors.secondary[700]} />
-            </View>
-            <Text style={styles.label}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>
-    </Card>
+    <Pressable
+      onPress={() => router.push(href)}
+      onPressIn={pressIn}
+      onPressOut={pressOut}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={styles.item}
+    >
+      <Animated.View style={[styles.iconWrap, { transform: [{ scale }] }]}>
+        <Icon size={20} color={tint} strokeWidth={2} />
+      </Animated.View>
+      <Text style={styles.label}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function QuickActions() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <Animated.View style={styles.row}>
+      {ACTIONS.map((action) => (
+        <ActionButton key={action.label} {...action} reduceMotion={reduceMotion} />
+      ))}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    paddingVertical: Spacing.md + 2,
-  },
-  title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.text.primary,
-    marginBottom: Spacing.md - 2,
-  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: Spacing.sm,
   },
   item: {
     alignItems: 'center',
     flex: 1,
   },
   iconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: Colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.accent.mintBorder,
+    borderColor: Colors.border.default,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.xs + 2,
+    marginBottom: Spacing.sm,
   },
   label: {
     fontFamily: FontFamily.medium,
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.text.secondary,
     textAlign: 'center',
   },

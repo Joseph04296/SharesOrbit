@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, ScrollView, Pressable, TextInput } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { ChevronLeft, ArrowUpRight, ArrowDownLeft, Coins } from 'lucide-react-native';
-import { api } from '@/services';
 import { Card, ContentContainer } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
 import { PerformanceChart, StatGrid } from '@/components/portfolio';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 import {
   mockPortfolio,
   mockStocks,
@@ -20,18 +20,10 @@ import { Colors, Radius, Spacing, FontFamily } from '@/constants';
 import { formatMwk, formatSignedMwk, formatDate } from '@/utils/format';
 import { PortfolioPeriod } from '@/types';
 
-type InstructionType = 'buy' | 'sell' | null;
-
 export default function HoldingDetailsScreen() {
   const router = useRouter();
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
   const [period, setPeriod] = useState<PortfolioPeriod>('1Y');
-  const [instruction, setInstruction] = useState<InstructionType>(null);
-  const [units, setUnits] = useState('');
-  const [price, setPrice] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   const holding = mockPortfolio.find((h) => h.stockId === stockId);
   const stock = mockStocks.find((s) => s.id === stockId);
@@ -59,53 +51,8 @@ export default function HoldingDetailsScreen() {
   const gain = value - cost;
   const gainPct = (gain / cost) * 100;
 
-  const openInstruction = (type: Exclude<InstructionType, null>) => {
-    setInstruction(type);
-    setSubmitted(null);
-    setError(null);
-    setUnits('');
-    setPrice(type === 'buy' ? String(stock.price) : String(holding.currentPrice));
-  };
-
-  const handleSubmit = async () => {
-    if (!instruction) return;
-    const type = instruction;
-    const u = Number(units);
-    const p = Number(price);
-
-    if (!units.trim() || !Number.isInteger(u) || u <= 0) {
-      setError('Enter a whole number of units.');
-      return;
-    }
-    if (!price.trim() || !Number.isFinite(p) || p <= 0) {
-      setError('Enter a valid price per share.');
-      return;
-    }
-    if (type === 'sell' && u > holding.units) {
-      setError(`You hold ${holding.units} units.`);
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      // Instruction is recorded for broker review only — no execution happens here.
-      await api.placeOrder({
-        type,
-        symbol: stock.symbol,
-        units: u,
-        price: p,
-        currency: stock.currency,
-      });
-      setSubmitted(
-        `${type === 'buy' ? 'Buy' : 'Sell'} instruction for ${u} ${stock.symbol} units sent to your broker for review.`,
-      );
-      setInstruction(null);
-      setError(null);
-    } catch {
-      setError('Unable to submit the instruction. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
+  const startInstruction = (type: 'buy' | 'sell') => {
+    router.push({ pathname: '/trade', params: { type, symbol: stock.symbol } });
   };
 
   return (
@@ -123,9 +70,7 @@ export default function HoldingDetailsScreen() {
         </Pressable>
 
         <View style={styles.header}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{holding.symbol.slice(0, 2)}</Text>
-          </View>
+          <CompanyLogo name={holding.name} symbol={holding.symbol} size={48} />
           <View style={styles.headerInfo}>
             <Text style={styles.company}>{holding.name}</Text>
             <Text style={styles.ticker}>{holding.symbol} · MSE (Demo)</Text>
@@ -168,7 +113,7 @@ export default function HoldingDetailsScreen() {
 
         <View style={styles.actionRow}>
           <Pressable
-            onPress={() => openInstruction('buy')}
+            onPress={() => startInstruction('buy')}
             accessibilityRole="button"
             accessibilityLabel="Buy instruction"
             style={({ pressed }) => [styles.actionButton, styles.buyButton, pressed && { opacity: 0.85 }]}
@@ -177,7 +122,7 @@ export default function HoldingDetailsScreen() {
             <Text style={[styles.actionText, styles.buyActionText]}>Buy Instruction</Text>
           </Pressable>
           <Pressable
-            onPress={() => openInstruction('sell')}
+            onPress={() => startInstruction('sell')}
             accessibilityRole="button"
             accessibilityLabel="Sell instruction"
             style={({ pressed }) => [styles.actionButton, styles.sellButton, pressed && { opacity: 0.85 }]}
@@ -186,64 +131,6 @@ export default function HoldingDetailsScreen() {
             <Text style={styles.actionText}>Sell Instruction</Text>
           </Pressable>
         </View>
-
-        {submitted && (
-          <View style={styles.submittedBox}>
-            <Text style={styles.submittedText}>{submitted}</Text>
-          </View>
-        )}
-
-        {instruction && (
-          <Card style={styles.formCard}>
-            <Text style={styles.formTitle}>
-              {instruction === 'buy' ? 'New buy instruction' : 'New sell instruction'}
-            </Text>
-            <Text style={styles.formHint}>
-              Submitted to your stockbroker for review — no trade is executed by SharesOrbit.
-            </Text>
-            <Text style={styles.fieldLabel}>Units</Text>
-            <TextInput
-              style={styles.input}
-              value={units}
-              onChangeText={setUnits}
-              keyboardType="number-pad"
-              placeholder="0"
-              placeholderTextColor={Colors.text.muted}
-              accessibilityLabel="Units"
-            />
-            <Text style={styles.fieldLabel}>Price per share (MWK)</Text>
-            <TextInput
-              style={styles.input}
-              value={price}
-              onChangeText={setPrice}
-              keyboardType="decimal-pad"
-              accessibilityLabel="Price per share"
-            />
-            {error ? <Text style={styles.formError}>{error}</Text> : null}
-            <View style={styles.formActions}>
-              <Pressable
-                onPress={() => {
-                  setInstruction(null);
-                  setError(null);
-                }}
-                accessibilityRole="button"
-                style={styles.formCancel}
-              >
-                <Text style={styles.formCancelText}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleSubmit}
-                accessibilityRole="button"
-                disabled={submitting}
-                style={[styles.formSubmit, submitting && { opacity: 0.6 }]}
-              >
-                <Text style={styles.formSubmitText}>
-                  {submitting ? 'Sending…' : 'Submit to Broker'}
-                </Text>
-              </Pressable>
-            </View>
-          </Card>
-        )}
 
         <Text style={styles.sectionTitle}>Purchase history</Text>
         <Card style={styles.listCard}>
@@ -420,88 +307,6 @@ const styles = StyleSheet.create({
     color: Colors.text.inverse,
   },
   buyActionText: {
-    color: Colors.primary[900],
-  },
-  submittedBox: {
-    backgroundColor: Colors.success.light,
-    borderRadius: Radius.md,
-    padding: Spacing.md - 2,
-  },
-  submittedText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    lineHeight: 19,
-    color: Colors.success.dark,
-  },
-  formCard: {
-    padding: Spacing.lg - 4,
-  },
-  formTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 16,
-    color: Colors.text.primary,
-  },
-  formHint: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.text.muted,
-    marginTop: 4,
-  },
-  fieldLabel: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    color: Colors.text.primary,
-    marginTop: Spacing.md - 2,
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border.default,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.background.light,
-    height: 46,
-    paddingHorizontal: Spacing.sm + 2,
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
-    color: Colors.text.primary,
-  },
-  formError: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.error.main,
-    marginTop: 8,
-  },
-  formActions: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.lg - 4,
-  },
-  formCancel: {
-    flex: 1,
-    height: 46,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border.strong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  formCancelText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.secondary,
-  },
-  formSubmit: {
-    flex: 1.4,
-    height: 46,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  formSubmitText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
     color: Colors.primary[900],
   },
   sectionTitle: {

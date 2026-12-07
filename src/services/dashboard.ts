@@ -1,8 +1,9 @@
-import type { Activity, MarketIndex, PortfolioSummary, Stock } from '@/types';
+import type { Activity, MarketIndex, PortfolioHolding, PortfolioSummary, Stock } from '@/types';
 
 import {
   mockActivities,
   mockMarketIndex,
+  mockPortfolio,
   mockPortfolioSummary,
   mockStocks,
 } from './mockData';
@@ -24,5 +25,8 @@ export const dashboardService = {
   },
   getActivities(): Promise<Activity[]> {
     return respond(mockActivities);
+  },
+  getHoldings(): Promise<PortfolioHolding[]> {
+    return respond(mockPortfolio);
   },
 };

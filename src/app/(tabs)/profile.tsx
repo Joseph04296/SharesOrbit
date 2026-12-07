@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Bell, ChevronRight, FileText, LogOut } from 'lucide-react-native';
@@ -8,7 +8,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { auth } from '@/services';
 import { mockUser } from '@/services/mockData';
 import { Colors, FontFamily, Radius, Spacing } from '@/constants';
-import { initials } from '@/utils/format';
+import { userAvatar } from '@/constants/companyLogos';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -33,8 +33,8 @@ export default function ProfileScreen() {
           <Text style={styles.subtitle}>Your account details and settings.</Text>
 
           <Card style={styles.identityCard}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{initials(displayUser.fullName)}</Text>
+            <View style={styles.avatarWrap}>
+              <Image source={userAvatar} style={styles.avatar} />
             </View>
             <View style={styles.identityInfo}>
               <Text style={styles.name}>{displayUser.fullName}</Text>
@@ -114,18 +114,18 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     marginBottom: Spacing.md,
   },
-  avatar: {
+  avatarWrap: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: Colors.primary[600],
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    overflow: 'hidden',
+    backgroundColor: Colors.surface.muted,
   },
-  avatarText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 20,
-    color: Colors.text.inverse,
+  avatar: {
+    width: '100%',
+    height: '100%',
   },
   identityInfo: {
     flex: 1,

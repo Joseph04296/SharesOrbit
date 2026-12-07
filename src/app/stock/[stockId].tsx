@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ScrollView, Pressable, TextInput } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { ChevronLeft, ArrowUpRight, Star } from 'lucide-react-native';
 import { Card, ContentContainer } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
 import { PerformanceChart, StatGrid } from '@/components/portfolio';
-import { api } from '@/services';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 import {
   mockStocks,
   mockStockHistories,
@@ -22,11 +22,6 @@ export default function StockDetailScreen() {
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
   const [period, setPeriod] = useState<PortfolioPeriod>('3M');
   const [watched, setWatched] = useState(false);
-  const [showForm, setShowForm] = useState(false);
-  const [units, setUnits] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!stockId) return;
@@ -70,34 +65,8 @@ export default function StockDetailScreen() {
 
   const positive = stock.change >= 0;
 
-  const handleBuyInstruction = async () => {
-    const u = Number(units);
-    if (!units.trim() || !Number.isInteger(u) || u <= 0) {
-      setError('Enter a whole number of units you would like to buy.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      // Instruction only — sent to the broker for review, nothing executes here.
-      await api.placeOrder({
-        type: 'buy',
-        symbol: stock.symbol,
-        units: u,
-        price: stock.price,
-        currency: stock.currency,
-      });
-      setShowForm(false);
-      setUnits('');
-      setError(null);
-      setSubmitted(
-        `Buy instruction for ${u} ${stock.symbol} units at ${formatMwk(stock.price)} sent to your broker for review.`,
-      );
-    } catch {
-      setError('Unable to submit the instruction. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
+  const startBuy = () => {
+    router.push({ pathname: '/trade', params: { type: 'buy', symbol: stock.symbol } });
   };
 
   return (
@@ -129,9 +98,7 @@ export default function StockDetailScreen() {
         </View>
 
         <View style={styles.header}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{stock.symbol.slice(0, 2)}</Text>
-          </View>
+          <CompanyLogo name={stock.name} symbol={stock.symbol} size={48} />
           <View style={styles.headerInfo}>
             <Text style={styles.company}>{stock.name}</Text>
             <Text style={styles.ticker}>{stock.symbol} · {info.sector} · MSE (Demo)</Text>
@@ -175,64 +142,14 @@ export default function StockDetailScreen() {
         </Card>
 
         <Pressable
-          onPress={() => {
-            setShowForm((v) => !v);
-            setSubmitted(null);
-            setError(null);
-          }}
+          onPress={startBuy}
           accessibilityRole="button"
-          accessibilityLabel="Create buy instruction"
+          accessibilityLabel="Start buy instruction"
           style={({ pressed }) => [styles.buyButton, pressed && { opacity: 0.85 }]}
         >
           <ArrowUpRight size={18} color={Colors.primary[900]} />
           <Text style={styles.buyButtonText}>Buy Instruction</Text>
         </Pressable>
-
-        {submitted && (
-          <View style={styles.submittedBox}>
-            <Text style={styles.submittedText}>{submitted}</Text>
-          </View>
-        )}
-
-        {showForm && (
-          <Card style={styles.formCard}>
-            <Text style={styles.formTitle}>New buy instruction</Text>
-            <Text style={styles.formHint}>
-              At the illustrative price of {formatMwk(stock.price)} per share. Submitted to
-              your stockbroker for review — no trade is executed by SharesOrbit.
-            </Text>
-            <Text style={styles.fieldLabel}>Units</Text>
-            <TextInput
-              style={styles.input}
-              value={units}
-              onChangeText={setUnits}
-              keyboardType="number-pad"
-              placeholder="0"
-              placeholderTextColor={Colors.text.muted}
-              accessibilityLabel="Units"
-            />
-            {error ? <Text style={styles.formError}>{error}</Text> : null}
-            <View style={styles.formActions}>
-              <Pressable
-                onPress={() => setShowForm(false)}
-                accessibilityRole="button"
-                style={styles.formCancel}
-              >
-                <Text style={styles.formCancelText}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleBuyInstruction}
-                accessibilityRole="button"
-                disabled={submitting}
-                style={[styles.formSubmit, submitting && { opacity: 0.6 }]}
-              >
-                <Text style={styles.formSubmitText}>
-                  {submitting ? 'Sending…' : 'Submit to Broker'}
-                </Text>
-              </Pressable>
-            </View>
-          </Card>
-        )}
 
           <Text style={styles.footnote}>
             All figures on this screen are illustrative demonstration data.
@@ -358,88 +275,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent.mint,
   },
   buyButtonText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.primary[900],
-  },
-  submittedBox: {
-    backgroundColor: Colors.success.light,
-    borderRadius: Radius.md,
-    padding: Spacing.md - 2,
-  },
-  submittedText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    lineHeight: 19,
-    color: Colors.success.dark,
-  },
-  formCard: {
-    padding: Spacing.lg - 4,
-  },
-  formTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 16,
-    color: Colors.text.primary,
-  },
-  formHint: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.text.muted,
-    marginTop: 4,
-  },
-  fieldLabel: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    color: Colors.text.primary,
-    marginTop: Spacing.md - 2,
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border.default,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.background.light,
-    height: 46,
-    paddingHorizontal: Spacing.sm + 2,
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
-    color: Colors.text.primary,
-  },
-  formError: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.error.main,
-    marginTop: 8,
-  },
-  formActions: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-    marginTop: Spacing.lg - 4,
-  },
-  formCancel: {
-    flex: 1,
-    height: 46,
-    borderRadius: Radius.md,
-    borderWidth: 1,
-    borderColor: Colors.border.strong,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  formCancelText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.secondary,
-  },
-  formSubmit: {
-    flex: 1.4,
-    height: 46,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mint,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  formSubmitText: {
     fontFamily: FontFamily.semiBold,
     fontSize: 14,
     color: Colors.primary[900],

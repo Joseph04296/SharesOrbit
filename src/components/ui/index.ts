@@ -1,8 +1,10 @@
 export { Button } from './Button';
 export { Card } from './Card';
+export { CompanyLogo } from './CompanyLogo';
 export { ContentContainer } from './ContentContainer';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
+export { OrderStatusBadge } from './OrderStatusBadge';
 export { Screen } from './Screen';
 export { SectionHeader } from './SectionHeader';
 export { Skeleton } from './Skeleton';

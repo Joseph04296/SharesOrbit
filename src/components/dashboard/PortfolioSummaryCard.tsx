@@ -1,22 +1,55 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Eye, EyeOff, TrendingUp, TrendingDown } from 'lucide-react-native';
-import { Card } from '@/components';
-import { DemoBadge } from './DemoBadge';
+
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { Colors, Radius, Spacing, FontFamily } from '@/constants';
 import { formatMwk } from '@/utils/format';
 import { PortfolioSummary } from '@/types';
+import { DemoBadge } from './DemoBadge';
 
 interface PortfolioSummaryCardProps {
   summary: PortfolioSummary;
 }
 
+function formatCompact(value: number) {
+  return formatMwk(Math.round(value));
+}
+
 export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
+  const reduceMotion = useReducedMotion();
   const [hidden, setHidden] = useState(false);
+  const [displayValue, setDisplayValue] = useState(summary.totalValue);
+  const [animatedValue] = useState(() => new Animated.Value(0));
   const positive = summary.performancePercent >= 0;
 
+  useEffect(() => {
+    if (reduceMotion) {
+      return;
+    }
+
+    animatedValue.setValue(0);
+    const id = animatedValue.addListener(({ value }) => {
+      setDisplayValue(value * summary.totalValue);
+    });
+
+    Animated.timing(animatedValue, {
+      toValue: 1,
+      duration: 1100,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+
+    return () => {
+      animatedValue.removeListener(id);
+      animatedValue.stopAnimation();
+    };
+  }, [animatedValue, reduceMotion, summary.totalValue]);
+
+  const shownValue = reduceMotion ? summary.totalValue : displayValue;
+
   return (
-    <Card style={styles.card}>
+    <View style={styles.card}>
       <View style={styles.headerRow}>
         <Text style={styles.sectionLabel}>TOTAL PORTFOLIO VALUE</Text>
         <View style={styles.headerRight}>
@@ -25,130 +58,46 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
             onPress={() => setHidden((v) => !v)}
             accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}
             accessibilityRole="button"
-            style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
+            hitSlop={8}
+            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
           >
-            {hidden ? (
-              <EyeOff size={18} color={Colors.text.muted} />
-            ) : (
-              <Eye size={18} color={Colors.text.muted} />
-            )}
+            {hidden ? <EyeOff size={18} color={Colors.text.secondary} /> : <Eye size={18} color={Colors.text.secondary} />}
           </Pressable>
         </View>
       </View>
 
-      <Text style={[styles.value, hidden && styles.hiddenValue]}>
-        {hidden ? '•• ••• •••' : formatMwk(summary.totalValue)}
+      <Text style={styles.value} accessibilityLabel={`Total portfolio value ${formatMwk(summary.totalValue)}`}>
+        {hidden ? '••••••••' : formatCompact(shownValue)}
       </Text>
 
       <View style={styles.performanceRow}>
         <View style={[styles.performancePill, positive ? styles.pillPositive : styles.pillNegative]}>
-          {positive ? (
-            <TrendingUp size={14} color={Colors.success.main} />
-          ) : (
-            <TrendingDown size={14} color={Colors.error.main} />
-          )}
-          <Text
-            style={[
-              styles.performanceText,
-              { color: positive ? Colors.success.main : Colors.error.main },
-            ]}
-          >
+          {positive ? <TrendingUp size={14} color={Colors.success.main} /> : <TrendingDown size={14} color={Colors.error.main} />}
+          <Text style={[styles.performanceText, { color: positive ? Colors.success.main : Colors.error.main }]}>
             {positive ? '+' : ''}
             {summary.performancePercent.toFixed(1)}%
           </Text>
         </View>
-        <Text style={styles.performanceLabel}>Illustrative performance</Text>
+        <Text style={styles.performanceLabel}>this month</Text>
       </View>
-
-      <View style={styles.divider} />
-
-      <View style={styles.balanceRow}>
-        <Text style={styles.balanceLabel}>Available balance</Text>
-        <Text style={[styles.balanceValue, hidden && styles.hiddenValue]}>
-          {hidden ? '••• •••' : formatMwk(summary.availableBalance)}
-        </Text>
-      </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    padding: Spacing.lg - 4,
+    paddingVertical: Spacing.xs,
   },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  sectionLabel: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 11,
-    letterSpacing: 0.8,
-    color: Colors.text.secondary,
-  },
-  value: {
-    fontFamily: FontFamily.bold,
-    fontSize: 32,
-    lineHeight: 40,
-    color: Colors.text.primary,
-    marginTop: Spacing.sm,
-  },
-  hiddenValue: {
-    letterSpacing: 2,
-  },
-  performanceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm + 2,
-    marginTop: Spacing.sm,
-  },
-  performancePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  pillPositive: {
-    backgroundColor: Colors.success.light,
-  },
-  pillNegative: {
-    backgroundColor: Colors.error.light,
-  },
-  performanceText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 13,
-  },
-  performanceLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.text.muted,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.border.light,
-    marginVertical: Spacing.md - 2,
-  },
-  balanceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  balanceLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.text.secondary,
-  },
-  balanceValue: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.text.primary,
-  },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  sectionLabel: { fontFamily: FontFamily.regular, fontSize: 11, letterSpacing: 1, color: Colors.text.secondary },
+  iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.72 },
+  value: { fontFamily: FontFamily.regular, fontSize: 40, lineHeight: 48, color: Colors.text.primary, marginTop: Spacing.md, letterSpacing: -0.8 },
+  performanceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, marginTop: Spacing.sm },
+  performancePill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
+  pillPositive: { backgroundColor: Colors.success.light },
+  pillNegative: { backgroundColor: Colors.error.light },
+  performanceText: { fontFamily: FontFamily.semiBold, fontSize: 13 },
+  performanceLabel: { fontFamily: FontFamily.regular, fontSize: 13, color: Colors.text.secondary },
 });

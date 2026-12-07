@@ -89,9 +89,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
+    fontFamily: FontFamily.medium,
     fontSize: 15,
-    color: Colors.text.primary,
+    color: Colors.text.secondary,
   },
   row: {
     flexDirection: 'row',

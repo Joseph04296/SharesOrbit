@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Colors, Radius, FontFamily } from '@/constants';
 import { PortfolioHolding } from '@/types';
 import { formatMwk } from '@/utils/format';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 interface HoldingRowProps {
   holding: PortfolioHolding;
@@ -22,9 +23,7 @@ export function HoldingRow({ holding, onPress }: HoldingRowProps) {
       accessibilityLabel={`${holding.name}, value ${formatMwk(value)}`}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
     >
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{holding.symbol.slice(0, 2)}</Text>
-      </View>
+      <CompanyLogo name={holding.name} symbol={holding.symbol} size={38} />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
           {holding.name}
@@ -70,6 +69,7 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
     marginRight: 8,
+    marginLeft: 10,
   },
   name: {
     fontFamily: FontFamily.semiBold,

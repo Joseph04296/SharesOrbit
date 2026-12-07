@@ -3,6 +3,7 @@ import { Search, Star } from 'lucide-react-native';
 import { Colors, Radius, FontFamily } from '@/constants';
 import { Stock } from '@/types';
 import { formatMwk } from '@/utils/format';
+import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 interface StockRowProps {
   stock: Stock;
@@ -22,9 +23,7 @@ export function StockRow({ stock, inWatchlist, onToggleWatch, onPress }: StockRo
         accessibilityLabel={`${stock.name}, ${formatMwk(stock.price)}`}
         style={({ pressed }) => [styles.main, pressed && { opacity: 0.7 }]}
       >
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{stock.symbol.slice(0, 2)}</Text>
-        </View>
+        <CompanyLogo name={stock.name} symbol={stock.symbol} size={38} />
         <View style={styles.info}>
           <Text style={styles.symbol}>{stock.symbol}</Text>
           <Text style={styles.name} numberOfLines={1}>
@@ -145,6 +144,7 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
     marginRight: 8,
+    marginLeft: 10,
   },
   symbol: {
     fontFamily: FontFamily.semiBold,
