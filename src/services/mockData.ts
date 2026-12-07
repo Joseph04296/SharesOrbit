@@ -62,11 +62,11 @@ export const mockStocks: Stock[] = [
   },
   {
     id: 'stk-006',
-    symbol: 'CARLSBREW',
-    name: 'Carlsberg Malawi',
-    price: 620,
-    change: -15,
-    changePercent: -2.36,
+    symbol: 'PRESS',
+    name: 'Press Corporation Limited',
+    price: 2480,
+    change: 45,
+    changePercent: 1.85,
     currency: 'MWK',
   },
   {
@@ -76,6 +76,15 @@ export const mockStocks: Stock[] = [
     price: 435,
     change: 10,
     changePercent: 2.35,
+    currency: 'MWK',
+  },
+  {
+    id: 'stk-008',
+    symbol: 'TNM',
+    name: 'TNM plc',
+    price: 82,
+    change: 1.5,
+    changePercent: 1.86,
     currency: 'MWK',
   },
 ];
@@ -394,12 +403,17 @@ export const mockInstrumentInfo: Record<string, InstrumentInfo> = {
   'stk-006': {
     sector: 'Consumer Goods',
     description:
-      'Brewing and beverage manufacturer listed on the Malawi Stock Exchange.',
+      'Diversified holding company with interests in consumer goods, energy, telecommunications and financial services.',
   },
   'stk-007': {
     sector: 'Financials',
     description:
       'Microfinance institution providing inclusive financial services to rural communities.',
+  },
+  'stk-008': {
+    sector: 'Telecommunications',
+    description:
+      'Mobile network operator providing voice, data and mobile money services across Malawi.',
   },
 };
 
@@ -411,6 +425,7 @@ export const mockStockHistories: Record<string, PerformancePoint[]> = {
   'stk-003': seededPoints(980, 200, 45, 180, YEAR_END),
   'stk-004': seededPoints(11800, 1180, 260, 180, YEAR_END),
   'stk-005': seededPoints(1550, 190, 40, 180, YEAR_END),
-  'stk-006': seededPoints(860, -90, 30, 180, YEAR_END),
+  'stk-006': seededPoints(2400, 160, 55, 180, YEAR_END),
   'stk-007': seededPoints(420, 55, 14, 180, YEAR_END),
+  'stk-008': seededPoints(75, 8, 2, 180, YEAR_END),
 };

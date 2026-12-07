@@ -56,7 +56,7 @@ export function CompanyLogo({ name, symbol, size = 40, logoSource }: CompanyLogo
 
 const styles = StyleSheet.create({
   frame: {
-    backgroundColor: '#292929',
+    backgroundColor: Colors.surface.white,
     borderWidth: 1,
     borderColor: Colors.border.light,
     overflow: 'hidden',
