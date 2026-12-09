@@ -13,7 +13,19 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft, Minus, Plus, CheckCircle2 } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  Inbox,
+  Minus,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react-native';
 
 import { Button, Card, CompanyLogo, ContentContainer, OrderStatusBadge } from '@/components/ui';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -71,6 +83,7 @@ function TradeFlow({
   const [submitting, setSubmitting] = useState(false);
   const [submittedOrder, setSubmittedOrder] = useState<Order | null>(null);
   const [search, setSearch] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const holdings = mockPortfolio;
   const heldStocks = useMemo(
@@ -99,18 +112,40 @@ function TradeFlow({
   const estimatedTotal = hasValidUnits && hasValidPrice ? unitCount * pricePerShare : 0;
   const valueLabel = orderType === 'sell' ? 'Estimated proceeds' : 'Estimated total';
   const availableBalance = mockPortfolioSummary.availableBalance;
+  const positive = effectiveStock.change >= 0;
+  const accent = orderType === 'buy' ? Colors.accent.mint : Colors.accent.cyan;
+  const accentSoft = orderType === 'buy' ? Colors.accent.mintSoft : Colors.accent.cyanSoft;
+  const accentBorder = orderType === 'buy' ? Colors.accent.mintBorder : 'rgba(117, 247, 255, 0.30)';
+  const showPicker = pickerOpen;
+  const noSellableHoldings = orderType === 'sell' && heldStocks.length === 0;
+
+  const quickAmounts = useMemo(() => {
+    if (orderType === 'sell') {
+      if (!holding) return [];
+      const max = holding.units;
+      return [
+        { label: '25%', value: Math.max(1, Math.floor(max * 0.25)) },
+        { label: '50%', value: Math.max(1, Math.floor(max * 0.5)) },
+        { label: '75%', value: Math.max(1, Math.floor(max * 0.75)) },
+        { label: 'Max', value: max },
+      ];
+    }
+    return [1, 5, 10, 25, 50].map((value) => ({ label: String(value), value }));
+  }, [orderType, holding]);
 
   const selectStock = (stock: Stock) => {
     setSelectedStock(stock);
     setPriceText(String(stock.price));
     setUnits('');
     setSearch('');
+    setPickerOpen(false);
     setError(null);
   };
 
   const changeType = (next: OrderType) => {
     setOrderType(next);
     setSearch('');
+    setPickerOpen(false);
     setError(null);
     setStep('entry');
     if (next === 'sell') {
@@ -217,6 +252,16 @@ function TradeFlow({
               </Pressable>
             )}
 
+            <View style={styles.eyebrowRow}>
+              <View style={[styles.eyebrowDot, { backgroundColor: accent }]} />
+              <Text style={[styles.eyebrow, { color: accent }]}>
+                {orderType === 'buy' ? 'BUY INSTRUCTION' : 'SELL INSTRUCTION'}
+              </Text>
+              {step !== 'confirmation' ? (
+                <Text style={styles.stepLabel}>{step === 'entry' ? 'Step 1 of 2' : 'Step 2 of 2'}</Text>
+              ) : null}
+            </View>
+
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.subtitle}>
               {step === 'confirmation'
@@ -225,29 +270,49 @@ function TradeFlow({
             </Text>
 
             <StepTransition transitionKey={step} reduceMotion={reduceMotion}>
-
             {step === 'confirmation' && submittedOrder ? (
               <Card style={styles.confirmCard}>
-                <SuccessMark reduceMotion={reduceMotion} />
+                <View style={styles.successHalo}>
+                  <LinearGradient
+                    colors={[Colors.accent.mintSoft, 'rgba(0, 232, 186, 0)']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <SuccessMark reduceMotion={reduceMotion} />
+                </View>
                 <Text style={styles.confirmTitle}>Instruction submitted</Text>
                 <Text style={styles.confirmBody}>
                   This instruction has been submitted for broker review. Submission does not guarantee execution.
                 </Text>
 
-                <View style={styles.summaryBlock}>
-                  <SummaryRow label="Reference" value={formatOrderRef(submittedOrder.id)} />
-                  <SummaryRow label="Company" value={`${effectiveStock.name} (${submittedOrder.symbol})`} />
-                  <SummaryRow label="Instruction" value={submittedOrder.type === 'buy' ? 'Buy' : 'Sell'} />
-                  <SummaryRow label="Shares" value={String(submittedOrder.units)} />
-                  <SummaryRow label="Estimated price" value={formatMwk(submittedOrder.price)} />
-                  <SummaryRow
-                    label={submittedOrder.type === 'sell' ? 'Estimated proceeds' : 'Estimated total'}
-                    value={formatMwk(submittedOrder.units * submittedOrder.price)}
-                  />
-                  <SummaryRow label="Date" value={new Date(submittedOrder.date).toLocaleString('en-MW')} />
-                  <View style={styles.summaryRow}>
-                    <Text style={styles.summaryLabel}>Status</Text>
-                    <OrderStatusBadge status={submittedOrder.status} />
+                <View style={styles.refPill}>
+                  <Text style={styles.refLabel}>ORDER REFERENCE</Text>
+                  <Text style={styles.refValue}>{formatOrderRef(submittedOrder.id)}</Text>
+                </View>
+
+                <View style={styles.receipt}>
+                  <View style={styles.summaryBlock}>
+                    <SummaryRow label="Company" value={`${effectiveStock.name} (${submittedOrder.symbol})`} />
+                    <SummaryRow label="Instruction" value={submittedOrder.type === 'buy' ? 'Buy' : 'Sell'} />
+                    <SummaryRow label="Shares" value={String(submittedOrder.units)} />
+                    <SummaryRow label="Estimated price" value={formatMwk(submittedOrder.price)} />
+                    <SummaryRow label="Date" value={new Date(submittedOrder.date).toLocaleString('en-MW')} />
+                    <View style={styles.summaryRow}>
+                      <Text style={styles.summaryLabel}>Status</Text>
+                      <OrderStatusBadge status={submittedOrder.status} />
+                    </View>
+                  </View>
+
+                  <View style={styles.receiptDivider} />
+
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>
+                      {submittedOrder.type === 'sell' ? 'Estimated proceeds' : 'Estimated total'}
+                    </Text>
+                    <Text style={[styles.totalValue, { color: Colors.accent.mint }]}>
+                      {formatMwk(submittedOrder.units * submittedOrder.price)}
+                    </Text>
                   </View>
                 </View>
 
@@ -275,21 +340,36 @@ function TradeFlow({
             ) : null}
 
             {step === 'review' ? (
-              <Card style={styles.card}>
-                <Text style={styles.cardTitle}>Review instruction</Text>
+              <Card style={styles.reviewCard}>
+                <View style={styles.reviewTop}>
+                  <View style={[styles.reviewBadge, { borderColor: accentBorder, backgroundColor: accentSoft }]}>
+                    <Text style={[styles.reviewBadgeText, { color: accent }]}>
+                      {orderType === 'buy' ? 'BUY' : 'SELL'}
+                    </Text>
+                  </View>
+                  <Text style={styles.reviewStep}>Review</Text>
+                </View>
+
                 <View style={styles.reviewHeader}>
                   <CompanyLogo name={effectiveStock.name} symbol={effectiveStock.symbol} size={48} />
                   <View style={styles.reviewHeaderInfo}>
                     <Text style={styles.reviewSymbol}>{effectiveStock.symbol}</Text>
                     <Text style={styles.reviewName}>{effectiveStock.name}</Text>
                   </View>
+                  <Text style={styles.reviewPrice}>{formatMwk(effectiveStock.price)}</Text>
                 </View>
 
                 <View style={styles.summaryBlock}>
                   <SummaryRow label="Instruction" value={orderType === 'buy' ? 'Buy' : 'Sell'} />
                   <SummaryRow label="Shares" value={String(unitCount)} />
                   <SummaryRow label="Estimated price / share" value={formatMwk(pricePerShare)} />
-                  <SummaryRow label={valueLabel} value={formatMwk(estimatedTotal)} valueAccent />
+                </View>
+
+                <View style={styles.receiptDivider} />
+
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>{valueLabel}</Text>
+                  <Text style={[styles.totalValue, { color: accent }]}>{formatMwk(estimatedTotal)}</Text>
                 </View>
 
                 <Text style={styles.notice}>
@@ -307,123 +387,292 @@ function TradeFlow({
 
             {step === 'entry' ? (
               <>
-                <Card style={styles.card}>
-                  <Text style={styles.cardTitle}>Instruction type</Text>
-                  <View style={styles.typeRow}>
-                    {(['buy', 'sell'] as const).map((type) => (
+                <View style={styles.segment}>
+                  {(['buy', 'sell'] as const).map((type) => {
+                    const active = orderType === type;
+                    const typeAccent = type === 'buy' ? Colors.accent.mint : Colors.accent.cyan;
+                    const typeSoft = type === 'buy' ? Colors.accent.mintSoft : Colors.accent.cyanSoft;
+                    const Icon = type === 'buy' ? ArrowUpRight : ArrowDownLeft;
+                    return (
                       <Pressable
                         key={type}
                         onPress={() => changeType(type)}
                         accessibilityRole="button"
                         accessibilityLabel={`${type === 'buy' ? 'Buy' : 'Sell'} instruction`}
-                        accessibilityState={{ selected: orderType === type }}
-                        style={({ pressed }) => [styles.typeButton, orderType === type && styles.typeButtonActive, pressed && styles.pressed]}
+                        accessibilityState={{ selected: active }}
+                        style={({ pressed }) => [
+                          styles.segmentItem,
+                          active && { backgroundColor: typeSoft },
+                          pressed && styles.pressed,
+                        ]}
                       >
-                        <Text style={[styles.typeText, orderType === type && styles.typeTextActive]}>
+                        <Icon size={17} color={active ? typeAccent : Colors.text.muted} />
+                        <Text style={[styles.segmentText, active && { color: typeAccent }]}>
                           {type === 'buy' ? 'Buy' : 'Sell'}
                         </Text>
                       </Pressable>
-                    ))}
+                    );
+                  })}
+                </View>
+
+                {noSellableHoldings ? (
+                  <Card style={styles.emptyCard}>
+                    <View style={styles.emptyIcon}>
+                      <Inbox size={24} color={Colors.accent.cyan} />
+                    </View>
+                    <Text style={styles.emptyTitle}>Nothing to sell yet</Text>
+                    <Text style={styles.emptyBody}>
+                      Buy shares first and they will appear here, ready to sell.
+                    </Text>
+                  </Card>
+                ) : (
+                <Card style={styles.assetCard}>
+                  <View style={styles.assetHeader}>
+                    <CompanyLogo name={effectiveStock.name} symbol={effectiveStock.symbol} size={52} />
+                    <View style={styles.assetInfo}>
+                      <Text style={styles.assetSymbol}>{effectiveStock.symbol}</Text>
+                      <Text style={styles.assetName} numberOfLines={1}>{effectiveStock.name}</Text>
+                    </View>
+                    {list.length > 1 ? (
+                      <Pressable
+                        onPress={() => setPickerOpen((open) => !open)}
+                        accessibilityRole="button"
+                        accessibilityLabel={showPicker ? 'Close stock picker' : 'Change stock'}
+                        style={({ pressed }) => [styles.changeButton, pressed && styles.pressed]}
+                      >
+                        <Text style={styles.changeButtonText}>{showPicker ? 'Close' : 'Change'}</Text>
+                        <ChevronDown
+                          size={14}
+                          color={Colors.text.secondary}
+                          style={showPicker ? styles.chevronOpen : undefined}
+                        />
+                      </Pressable>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.assetQuote}>
+                    <Text style={styles.assetPrice}>{formatMwk(effectiveStock.price)}</Text>
+                    <View
+                      style={[
+                        styles.changePill,
+                        { backgroundColor: positive ? Colors.success.light : Colors.error.light },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.changePillText,
+                          { color: positive ? Colors.success.main : Colors.error.main },
+                        ]}
+                      >
+                        {positive ? '▲' : '▼'} {Math.abs(effectiveStock.changePercent).toFixed(2)}% today
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.assetMetaRow}>
+                    <View style={styles.assetMeta}>
+                      <Text style={styles.assetMetaLabel}>
+                        {orderType === 'sell' ? 'AVAILABLE TO SELL' : 'BUYING POWER'}
+                      </Text>
+                      <Text style={styles.assetMetaValue}>
+                        {orderType === 'sell'
+                          ? `${holding?.units ?? 0} shares`
+                          : formatMwk(availableBalance)}
+                      </Text>
+                    </View>
+                    <View style={styles.assetMeta}>
+                      <Text style={styles.assetMetaLabel}>EXECUTION</Text>
+                      <Text style={styles.assetMetaValue}>Broker review</Text>
+                    </View>
                   </View>
                 </Card>
+                )}
 
-                <Card style={styles.card}>
-                  <Text style={styles.cardTitle}>{orderType === 'buy' ? 'Select stock' : 'Select holding'}</Text>
-                  {orderType === 'sell' && heldStocks.length === 0 ? (
-                    <Text style={styles.emptyText}>You have no holdings available to submit a sell instruction for.</Text>
-                  ) : (
-                    <>
-                      <TextInput
-                        style={styles.searchInput}
-                        value={search}
-                        onChangeText={setSearch}
-                        placeholder={orderType === 'buy' ? 'Search companies or tickers' : 'Search holdings'}
-                        placeholderTextColor={Colors.text.muted}
-                        autoCapitalize="characters"
-                        accessibilityLabel="Search investments"
-                      />
-                      {filteredList.length === 0 ? (
-                        <Text style={styles.emptyText}>No matching investments found.</Text>
-                      ) : (
-                        filteredList.map((item) => {
-                          const itemHolding = holdings.find((h) => h.stockId === item.id);
-                          const selected = item.id === effectiveStock.id;
-                          return (
+                {!noSellableHoldings && showPicker ? (
+                  <Card style={styles.card}>
+                    <View style={styles.cardHeaderRow}>
+                      <Text style={styles.cardTitle}>
+                        {orderType === 'buy' ? 'Choose a company' : 'Choose a holding'}
+                      </Text>
+                      <View style={styles.countPill}>
+                        <Text style={styles.countText}>{filteredList.length}</Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.searchWrap}>
+                          <Search size={17} color={Colors.text.muted} />
+                          <TextInput
+                            style={styles.searchInput}
+                            value={search}
+                            onChangeText={setSearch}
+                            placeholder={orderType === 'buy' ? 'Search companies or tickers' : 'Search holdings'}
+                            placeholderTextColor={Colors.text.muted}
+                            autoCapitalize="characters"
+                            accessibilityLabel="Search investments"
+                          />
+                          {search.length > 0 ? (
                             <Pressable
-                              key={item.id}
-                              onPress={() => selectStock(item)}
+                              onPress={() => setSearch('')}
                               accessibilityRole="button"
-                              accessibilityLabel={`Select ${item.symbol}`}
-                              accessibilityState={{ selected }}
-                              style={({ pressed }) => [styles.stockRow, selected && styles.stockRowActive, pressed && styles.pressed]}
+                              accessibilityLabel="Clear search"
+                              hitSlop={8}
                             >
-                              <CompanyLogo name={item.name} symbol={item.symbol} size={40} />
-                              <View style={styles.stockInfo}>
-                                <Text style={styles.stockSymbol}>{item.symbol}</Text>
-                                <Text style={styles.stockName} numberOfLines={1}>{item.name}</Text>
-                                {orderType === 'sell' && itemHolding ? (
-                                  <Text style={styles.holdingMeta}>{itemHolding.units} shares held</Text>
-                                ) : null}
-                              </View>
-                              <Text style={styles.stockPrice}>{formatMwk(item.price)}</Text>
+                              <X size={16} color={Colors.text.muted} />
                             </Pressable>
-                          );
-                        })
-                      )}
-                    </>
-                  )}
-                </Card>
+                          ) : null}
+                        </View>
 
+                        {filteredList.length === 0 ? (
+                          <Text style={styles.emptyText}>No matching investments found.</Text>
+                        ) : (
+                          filteredList.map((item) => {
+                            const itemHolding = holdings.find((h) => h.stockId === item.id);
+                            const selected = item.id === effectiveStock.id;
+                            const itemPositive = item.change >= 0;
+                            return (
+                              <Pressable
+                                key={item.id}
+                                onPress={() => selectStock(item)}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Select ${item.symbol}`}
+                                accessibilityState={{ selected }}
+                                style={({ pressed }) => [
+                                  styles.stockRow,
+                                  selected && styles.stockRowActive,
+                                  pressed && styles.pressed,
+                                ]}
+                              >
+                                <CompanyLogo name={item.name} symbol={item.symbol} size={40} />
+                                <View style={styles.stockInfo}>
+                                  <Text style={styles.stockSymbol}>{item.symbol}</Text>
+                                  <Text style={styles.stockName} numberOfLines={1}>{item.name}</Text>
+                                  {orderType === 'sell' && itemHolding ? (
+                                    <Text style={styles.holdingMeta}>{itemHolding.units} shares held</Text>
+                                  ) : null}
+                                </View>
+                                <View style={styles.stockRight}>
+                                  <Text style={styles.stockPrice}>{formatMwk(item.price)}</Text>
+                                  <Text
+                                    style={[
+                                      styles.stockChange,
+                                      { color: itemPositive ? Colors.success.main : Colors.error.main },
+                                    ]}
+                                  >
+                                    {itemPositive ? '+' : ''}{item.changePercent.toFixed(2)}%
+                                  </Text>
+                                </View>
+                              </Pressable>
+                            );
+                          })
+                        )}
+                  </Card>
+                ) : null}
+
+                {noSellableHoldings ? null : (
                 <Card style={styles.card}>
-                  <View style={styles.selectedHeader}>
-                    <CompanyLogo name={effectiveStock.name} symbol={effectiveStock.symbol} size={44} />
-                    <View style={styles.selectedInfo}>
-                      <Text style={styles.selectedSymbol}>{effectiveStock.symbol}</Text>
-                      <Text style={styles.selectedName}>{effectiveStock.name}</Text>
-                    </View>
-                    <View style={styles.priceTag}>
-                      <Text style={styles.priceTagLabel}>Price</Text>
-                      <Text style={styles.priceTagValue}>{formatMwk(effectiveStock.price)}</Text>
-                    </View>
+                  <View style={styles.cardHeaderRow}>
+                    <Text style={styles.cardTitle}>Order details</Text>
+                    <Text style={styles.cardMeta}>
+                      {orderType === 'buy' ? 'Buy' : 'Sell'} · {effectiveStock.symbol}
+                    </Text>
                   </View>
 
-                  {orderType === 'sell' && holding ? (
-                    <Text style={styles.holdingNote}>Available: {holding.units} shares</Text>
-                  ) : null}
-
-                  <Text style={styles.fieldLabel}>Number of shares</Text>
+                  <View style={styles.fieldHeader}>
+                    <Text style={styles.fieldLabel}>Number of shares</Text>
+                    {orderType === 'sell' && holding ? (
+                      <Text style={styles.fieldHint}>{holding.units} available</Text>
+                    ) : null}
+                  </View>
                   <View style={styles.qtyRow}>
-                    <Pressable onPress={() => adjustUnits(-1)} accessibilityRole="button" accessibilityLabel="Decrease shares" style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}>
+                    <Pressable
+                      onPress={() => adjustUnits(-1)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Decrease shares"
+                      style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
+                    >
                       <Minus size={18} color={Colors.text.primary} />
                     </Pressable>
-                    <TextInput
-                      style={styles.qtyInput}
-                      value={units}
-                      onChangeText={(value) => { setUnits(value.replace(/[^0-9]/g, '')); setError(null); }}
-                      keyboardType="number-pad"
-                      placeholder="0"
-                      placeholderTextColor={Colors.text.muted}
-                      accessibilityLabel="Number of shares"
-                    />
-                    <Pressable onPress={() => adjustUnits(1)} accessibilityRole="button" accessibilityLabel="Increase shares" style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}>
+                    <View style={styles.qtyField}>
+                      <TextInput
+                        style={styles.qtyInput}
+                        value={units}
+                        onChangeText={(value) => { setUnits(value.replace(/[^0-9]/g, '')); setError(null); }}
+                        keyboardType="number-pad"
+                        placeholder="0"
+                        placeholderTextColor={Colors.text.muted}
+                        accessibilityLabel="Number of shares"
+                      />
+                      <Text style={styles.qtySuffix}>shares</Text>
+                    </View>
+                    <Pressable
+                      onPress={() => adjustUnits(1)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Increase shares"
+                      style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
+                    >
                       <Plus size={18} color={Colors.text.primary} />
                     </Pressable>
                   </View>
 
-                  <Text style={styles.fieldLabel}>Price per share (MWK)</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={priceText}
-                    onChangeText={(value) => { setPriceText(value); setError(null); }}
-                    keyboardType="decimal-pad"
-                    placeholder="0"
-                    placeholderTextColor={Colors.text.muted}
-                    accessibilityLabel="Price per share"
-                  />
+                  {quickAmounts.length > 0 ? (
+                    <View style={styles.quickRow}>
+                      {quickAmounts.map((option) => {
+                        const active = unitCount === option.value;
+                        return (
+                          <Pressable
+                            key={option.label}
+                            onPress={() => { setUnits(String(option.value)); setError(null); }}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Set ${option.label} shares`}
+                            style={({ pressed }) => [
+                              styles.quickChip,
+                              active && styles.quickChipActive,
+                              pressed && styles.pressed,
+                            ]}
+                          >
+                            <Text style={[styles.quickChipText, active && styles.quickChipTextActive]}>
+                              {option.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  ) : null}
 
-                  <View style={styles.estimateBox}>
-                    <Text style={styles.estimateLabel}>{valueLabel}</Text>
-                    <Text style={styles.estimateValue}>{estimatedTotal > 0 ? formatMwk(estimatedTotal) : '—'}</Text>
+                  <View style={styles.fieldHeader}>
+                    <Text style={[styles.fieldLabel, styles.fieldLabelSpaced]}>Price per share</Text>
+                  </View>
+                  <View style={styles.priceField}>
+                    <Text style={styles.pricePrefix}>MWK</Text>
+                    <TextInput
+                      style={styles.priceInput}
+                      value={priceText}
+                      onChangeText={(value) => { setPriceText(value); setError(null); }}
+                      keyboardType="decimal-pad"
+                      placeholder="0"
+                      placeholderTextColor={Colors.text.muted}
+                      accessibilityLabel="Price per share"
+                    />
+                  </View>
+
+                  <View style={[styles.estimatePanel, { borderColor: accentBorder }]}>
+                    <LinearGradient
+                      colors={[accentSoft, 'rgba(8, 9, 10, 0)']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View>
+                      <Text style={styles.estimateLabel}>{valueLabel}</Text>
+                      <Text style={styles.estimateValue}>
+                        {estimatedTotal > 0 ? formatMwk(estimatedTotal) : '—'}
+                      </Text>
+                    </View>
+                    {hasValidUnits ? (
+                      <View style={[styles.estimateBadge, { borderColor: accentBorder }]}>
+                        <Text style={[styles.estimateBadgeText, { color: accent }]}>× {unitCount}</Text>
+                      </View>
+                    ) : null}
                   </View>
 
                   {orderType === 'buy' ? (
@@ -440,8 +689,9 @@ function TradeFlow({
 
                   {error ? <Text style={styles.error}>{error}</Text> : null}
 
-                  <Button title="Review instruction" onPress={goToReview} disabled={orderType === 'sell' && heldStocks.length === 0} />
+                  <Button title="Review instruction" onPress={goToReview} />
                 </Card>
+                )}
               </>
             ) : null}
             </StepTransition>
@@ -512,16 +762,16 @@ function SuccessMark({ reduceMotion }: { reduceMotion: boolean }) {
 
   return (
     <Animated.View style={[styles.successIcon, { transform: [{ scale }] }]}>
-      <CheckCircle2 size={34} color={Colors.accent.mint} />
+      <CheckCircle2 size={32} color={Colors.accent.mint} />
     </Animated.View>
   );
 }
 
-function SummaryRow({ label, value, valueAccent }: { label: string; value: string; valueAccent?: boolean }) {
+function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.summaryRow}>
       <Text style={styles.summaryLabel}>{label}</Text>
-      <Text style={[styles.summaryValue, valueAccent && styles.summaryValueAccent]}>{value}</Text>
+      <Text style={styles.summaryValue}>{value}</Text>
     </View>
   );
 }
@@ -532,61 +782,270 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: Spacing.xxl },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: Spacing.sm, alignSelf: 'flex-start' },
   backText: { ...Typography.label, fontSize: 14, lineHeight: 20 },
-  title: { ...Typography.screenTitle, fontSize: 28, lineHeight: 34 },
-  subtitle: { ...Typography.body, fontSize: 14, lineHeight: 20, marginTop: 4, marginBottom: Spacing.lg },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  eyebrowDot: { width: 6, height: 6, borderRadius: 3 },
+  eyebrow: { ...Typography.labelSmall, fontSize: 11, lineHeight: 14, letterSpacing: 1.4 },
+  stepLabel: { marginLeft: 'auto', ...Typography.labelSmall, letterSpacing: 0.4, color: Colors.text.muted },
+  title: { ...Typography.screenTitle, fontSize: 30, lineHeight: 36 },
+  subtitle: { ...Typography.body, fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: Spacing.lg },
+
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: Colors.surface.muted,
+    borderRadius: Radius.full,
+    padding: 4,
+    marginBottom: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+  },
+  segmentItem: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: Radius.full,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  segmentText: { ...Typography.button, color: Colors.text.secondary },
+
+  assetCard: { padding: Spacing.lg, marginBottom: Spacing.md },
+  assetHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },
+  assetInfo: { flex: 1 },
+  assetSymbol: { ...Typography.valueMedium, fontSize: 19, lineHeight: 25 },
+  assetName: { ...Typography.bodySmall, marginTop: 2 },
+  changeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.surface.muted,
+  },
+  changeButtonText: { ...Typography.label, fontSize: 12, lineHeight: 16 },
+  chevronOpen: { transform: [{ rotate: '180deg' }] },
+  assetQuote: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.md },
+  assetPrice: { ...Typography.valueLarge },
+  changePill: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
+  changePillText: { ...Typography.change, fontSize: 12, lineHeight: 16 },
+  assetMetaRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border.light,
+  },
+  assetMeta: { flex: 1 },
+  assetMetaLabel: { ...Typography.labelSmall, letterSpacing: 0.8, color: Colors.text.muted },
+  assetMetaValue: { ...Typography.valueSmall, fontSize: 14, marginTop: 4 },
+
   card: { padding: Spacing.lg, marginBottom: Spacing.md },
-  cardTitle: { ...Typography.label, fontSize: 15, lineHeight: 20, color: Colors.text.secondary, marginBottom: Spacing.md },
-  typeRow: { flexDirection: 'row', gap: Spacing.sm },
-  typeButton: { flex: 1, minHeight: 46, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border.default, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface.muted },
-  typeButtonActive: { borderColor: Colors.accent.mint, backgroundColor: Colors.accent.mintSoft },
-  typeText: { ...Typography.button, color: Colors.text.secondary },
-  typeTextActive: { color: Colors.accent.mint },
-  stockRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingVertical: Spacing.sm + 4, borderTopWidth: 1, borderTopColor: Colors.border.light },
-  searchInput: { height: 44, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border.default, backgroundColor: Colors.background.light, paddingHorizontal: Spacing.md, ...Typography.body, fontSize: 14, lineHeight: 20, color: Colors.text.primary, marginBottom: Spacing.sm },
-  stockRowActive: { backgroundColor: Colors.accent.mintSoft, marginHorizontal: -Spacing.sm, paddingHorizontal: Spacing.sm, borderRadius: Radius.sm, borderTopColor: 'transparent' },
+  cardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.sm },
+  cardTitle: { ...Typography.sectionTitle, fontSize: 16, lineHeight: 22 },
+  cardMeta: { ...Typography.labelSmall, color: Colors.text.muted, letterSpacing: 0.3 },
+  countPill: {
+    minWidth: 26,
+    height: 22,
+    paddingHorizontal: 8,
+    borderRadius: 11,
+    backgroundColor: Colors.surface.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { ...Typography.labelSmall, color: Colors.text.secondary },
+
+  searchWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    height: 46,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.background.light,
+    paddingHorizontal: Spacing.sm + 4,
+    marginBottom: Spacing.xs,
+  },
+  searchInput: { flex: 1, ...Typography.body, fontSize: 14, lineHeight: 20, paddingVertical: 0 },
+
+  stockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm + 2,
+    paddingVertical: Spacing.sm + 2,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    marginTop: 2,
+  },
+  stockRowActive: { backgroundColor: Colors.accent.mintSoft, borderColor: Colors.accent.mintBorder },
   stockInfo: { flex: 1 },
   stockSymbol: { ...Typography.valueSmall },
   stockName: { ...Typography.caption, marginTop: 2 },
-  holdingMeta: { ...Typography.labelSmall, color: Colors.accent.mint, marginTop: 4 },
-  stockPrice: { ...Typography.price, fontSize: 13, color: Colors.text.secondary },
-  selectedHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, marginBottom: Spacing.md },
-  selectedInfo: { flex: 1 },
-  selectedSymbol: { ...Typography.valueMedium, fontSize: 20, lineHeight: 26 },
-  selectedName: { ...Typography.bodySmall, marginTop: 2 },
-  priceTag: { alignItems: 'flex-end' },
-  priceTagLabel: { ...Typography.footnote },
-  priceTagValue: { ...Typography.price, marginTop: 2 },
-  holdingNote: { ...Typography.label, color: Colors.accent.mint, marginBottom: Spacing.md },
-  fieldLabel: { ...Typography.label, fontSize: 13, color: Colors.text.secondary, marginBottom: Spacing.xs, marginTop: Spacing.sm },
+  holdingMeta: { ...Typography.labelSmall, color: Colors.accent.mint, marginTop: 3 },
+  stockRight: { alignItems: 'flex-end' },
+  stockPrice: { ...Typography.price },
+  stockChange: { ...Typography.change, fontSize: 11, lineHeight: 15, marginTop: 2 },
+
+  fieldHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.sm },
+  fieldLabel: { ...Typography.label, fontSize: 13, lineHeight: 18, color: Colors.text.secondary, marginBottom: Spacing.xs },
+  fieldLabelSpaced: { marginTop: 0 },
+  fieldHint: { ...Typography.labelSmall, color: Colors.accent.mint },
+
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  qtyBtn: { width: 48, height: 52, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border.default, backgroundColor: Colors.surface.muted, alignItems: 'center', justifyContent: 'center' },
-  qtyInput: { flex: 1, height: 52, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border.default, backgroundColor: Colors.background.light, paddingHorizontal: Spacing.md, ...Typography.valueMedium, fontSize: 22, lineHeight: 28, textAlign: 'center' },
-  input: { height: 52, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.border.default, backgroundColor: Colors.background.light, paddingHorizontal: Spacing.md, ...Typography.valueSmall, fontSize: 16, lineHeight: 22 },
-  estimateBox: { marginTop: Spacing.lg, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: Colors.border.light, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  estimateLabel: { ...Typography.body, fontSize: 14, lineHeight: 20 },
-  estimateValue: { ...Typography.valueLarge, fontSize: 24, lineHeight: 30 },
+  qtyBtn: {
+    width: 50,
+    height: 54,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.surface.muted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  qtyField: {
+    flex: 1,
+    height: 54,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.background.light,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+  },
+  qtyInput: { flex: 1, ...Typography.valueMedium, fontSize: 22, lineHeight: 28, textAlign: 'center', paddingVertical: 0 },
+  qtySuffix: { ...Typography.caption, marginLeft: 4 },
+
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm - 2, marginTop: Spacing.sm },
+  quickChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.surface.muted,
+  },
+  quickChipActive: { borderColor: Colors.accent.mintBorder, backgroundColor: Colors.accent.mintSoft },
+  quickChipText: { ...Typography.label, fontSize: 12, lineHeight: 16, color: Colors.text.secondary },
+  quickChipTextActive: { color: Colors.accent.mint },
+
+  priceField: {
+    height: 54,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border.default,
+    backgroundColor: Colors.background.light,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.md,
+  },
+  pricePrefix: { ...Typography.label, color: Colors.text.muted, marginRight: Spacing.sm },
+  priceInput: { flex: 1, ...Typography.valueSmall, fontSize: 17, lineHeight: 22, paddingVertical: 0 },
+
+  estimatePanel: {
+    marginTop: Spacing.lg,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    backgroundColor: Colors.surface.muted,
+    padding: Spacing.md,
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  estimateLabel: { ...Typography.labelSmall, letterSpacing: 0.6, color: Colors.text.secondary },
+  estimateValue: { ...Typography.valueLarge, fontSize: 26, lineHeight: 32, marginTop: 4 },
+  estimateBadge: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
+  estimateBadgeText: { ...Typography.labelSmall, fontSize: 11 },
+
   powerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm },
   powerLabel: { ...Typography.bodySmall },
   powerValue: { ...Typography.label, color: Colors.text.secondary },
   notice: { ...Typography.caption, marginTop: Spacing.md, marginBottom: Spacing.md },
   error: { ...Typography.bodySmall, color: Colors.error.main, marginBottom: Spacing.md },
   actions: { gap: Spacing.sm },
+  emptyCard: { padding: Spacing.xl, marginBottom: Spacing.md, alignItems: 'center' },
+  emptyIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: Colors.accent.cyanSoft,
+    borderWidth: 1,
+    borderColor: 'rgba(117, 247, 255, 0.30)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm,
+  },
+  emptyTitle: { ...Typography.sectionTitle, fontSize: 17, lineHeight: 23, textAlign: 'center' },
+  emptyBody: { ...Typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 4 },
   pressed: { opacity: 0.72 },
-  reviewHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginBottom: Spacing.lg, paddingBottom: Spacing.md, borderBottomWidth: 1, borderBottomColor: Colors.border.light },
+  emptyText: { ...Typography.body, fontSize: 14, lineHeight: 20 },
+
+  reviewCard: { padding: Spacing.lg, marginBottom: Spacing.md },
+  reviewTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.md },
+  reviewBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, borderWidth: 1 },
+  reviewBadgeText: { ...Typography.labelSmall, letterSpacing: 1 },
+  reviewStep: { ...Typography.labelSmall, letterSpacing: 0.6, color: Colors.text.muted },
+  reviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
+    paddingBottom: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border.light,
+  },
   reviewHeaderInfo: { flex: 1 },
   reviewSymbol: { ...Typography.valueMedium, fontSize: 20, lineHeight: 26 },
   reviewName: { ...Typography.bodySmall, marginTop: 2 },
+  reviewPrice: { ...Typography.price, fontSize: 15, lineHeight: 20 },
   summaryBlock: { gap: Spacing.sm },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: 4 },
   summaryLabel: { ...Typography.body, fontSize: 14, lineHeight: 20 },
   summaryValue: { ...Typography.price, fontSize: 14, lineHeight: 20, textAlign: 'right', flexShrink: 1 },
-  summaryValueAccent: { ...Typography.valueMedium, fontSize: 18, lineHeight: 24, color: Colors.accent.mint },
+  receiptDivider: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: Colors.border.light, marginVertical: Spacing.md },
+  totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
+  totalLabel: { ...Typography.label, color: Colors.text.secondary },
+  totalValue: { ...Typography.valueLarge },
+
   confirmCard: { padding: Spacing.lg, marginBottom: Spacing.md, alignItems: 'center' },
-  successIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: Colors.accent.mintSoft, alignItems: 'center', justifyContent: 'center', marginBottom: Spacing.md },
+  successHalo: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm,
+    backgroundColor: Colors.surface.muted,
+    borderWidth: 1,
+    borderColor: Colors.accent.mintBorder,
+    overflow: 'hidden',
+  },
+  successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: Colors.accent.mintSoft, alignItems: 'center', justifyContent: 'center' },
   confirmTitle: { ...Typography.h2, textAlign: 'center' },
-  confirmBody: { ...Typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: Spacing.sm, marginBottom: Spacing.lg },
+  confirmBody: { ...Typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: Spacing.sm },
+  refPill: {
+    marginTop: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: Colors.border.light,
+    backgroundColor: Colors.surface.muted,
+    alignItems: 'center',
+    minWidth: 200,
+  },
+  refLabel: { ...Typography.labelSmall, letterSpacing: 1, color: Colors.text.muted },
+  refValue: { ...Typography.valueSmall, marginTop: 2 },
+  receipt: { width: '100%', marginTop: Spacing.md },
   confirmActions: { width: '100%', gap: Spacing.sm, marginTop: Spacing.lg },
   linkAction: { alignItems: 'center', paddingVertical: Spacing.sm },
   linkActionText: { ...Typography.link, fontSize: 14 },
-  emptyText: { ...Typography.body, fontSize: 14, lineHeight: 20 },
 });
