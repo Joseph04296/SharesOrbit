@@ -5,7 +5,7 @@ import { Mail, CheckCircle2 } from 'lucide-react-native';
 import { AuthShell, AuthHeader, AuthInput } from '@/components/auth';
 import { Button, Card } from '@/components';
 import { auth, isValidEmail } from '@/services';
-import { Colors, Spacing, FontFamily, Radius } from '@/constants';
+import { Colors, Spacing, Typography, Radius } from '@/constants';
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
@@ -93,9 +93,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.bodySmall,
     color: Colors.error.dark,
   },
   successCard: {
@@ -103,16 +101,13 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xl,
   },
   successTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 18,
-    color: Colors.text.primary,
+    ...Typography.sectionTitle,
     marginTop: Spacing.md,
   },
   successText: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 21,
-    color: Colors.text.secondary,
     marginTop: Spacing.sm,
     textAlign: 'center',
   },
@@ -121,7 +116,7 @@ const styles = StyleSheet.create({
   },
   backLink: {
     textAlign: 'center',
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
     fontSize: 14,
     color: Colors.secondary[700],
     marginTop: Spacing.lg,

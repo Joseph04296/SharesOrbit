@@ -6,7 +6,7 @@ import { ChevronDown } from 'lucide-react-native';
 import { Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { CompanyLogo, OrderStatusBadge } from '@/components/ui';
 import { api, mockStocks } from '@/services';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatDate, formatMwk, formatOrderRef } from '@/utils/format';
 import { Order } from '@/types';
 
@@ -206,8 +206,9 @@ export function OrdersPanel() {
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 15,
+    lineHeight: 20,
     color: Colors.text.secondary,
     marginBottom: Spacing.sm,
   },
@@ -229,21 +230,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   type: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   name: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.text.secondary,
     marginTop: 2,
   },
   reference: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
+    ...Typography.footnote,
     letterSpacing: 0.3,
-    color: Colors.text.muted,
     marginTop: 2,
   },
   right: {
@@ -251,9 +248,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   total: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   chevron: {
     marginLeft: -Spacing.xs,
@@ -278,27 +274,21 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   detailLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
   },
   detailValue: {
-    fontFamily: FontFamily.medium,
+    ...Typography.price,
     fontSize: 13,
-    color: Colors.text.primary,
+    lineHeight: 18,
     textAlign: 'right',
     flexShrink: 1,
   },
   detailValueAccent: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
+    ...Typography.valueSmall,
     color: Colors.accent.mint,
   },
   detailNotice: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: Spacing.xs,
   },
   emptyCard: {
@@ -306,10 +296,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, FontFamily, Radius } from '@/constants';
+import { Colors, Typography, Radius } from '@/constants';
 
 interface StatItemProps {
   label: string;
@@ -45,12 +45,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.border.light,
   },
   label: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.text.secondary,
   },
   value: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.price,
     fontSize: 14,
     marginTop: 4,
   },

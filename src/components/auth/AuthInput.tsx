@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 
 interface AuthInputProps {
   label: string;
@@ -58,8 +58,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   label: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
+    ...Typography.label,
     color: Colors.text.primary,
     marginBottom: Spacing.sm - 4,
   },
@@ -80,14 +79,12 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
+    ...Typography.body,
     color: Colors.text.primary,
     paddingVertical: 0,
   },
   error: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.error.main,
     marginTop: Spacing.xs,
   },

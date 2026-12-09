@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Spacing, FontFamily } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
+import { BrandMark } from './BrandMark';
 
 interface AuthHeaderProps {
   title: string;
@@ -14,16 +15,19 @@ export function AuthHeader({ title, subtitle, showBack = true }: AuthHeaderProps
 
   return (
     <View style={styles.container}>
-      {showBack && (
-        <Pressable
-          onPress={() => router.back()}
-          style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-        >
-          <ChevronLeft size={24} color={Colors.text.primary} />
-        </Pressable>
-      )}
+      <View style={styles.topRow}>
+        <BrandMark height={30} />
+        {showBack && (
+          <Pressable
+            onPress={() => router.back()}
+            style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
+          >
+            <ChevronLeft size={22} color={Colors.text.primary} />
+          </Pressable>
+        )}
+      </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
     </View>
@@ -35,29 +39,27 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
     marginBottom: Spacing.lg,
   },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: Spacing.lg,
+  },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.surface.card,
     borderWidth: 1,
     borderColor: Colors.border.light,
-    marginBottom: Spacing.md,
-    marginLeft: -Spacing.sm,
   },
   title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 26,
-    lineHeight: 32,
-    color: Colors.text.primary,
+    ...Typography.screenTitle,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 15,
-    lineHeight: 22,
-    color: Colors.text.secondary,
+    ...Typography.body,
     marginTop: Spacing.xs,
   },
 });

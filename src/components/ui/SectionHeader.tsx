@@ -1,6 +1,6 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
-import { Colors, FontFamily, Spacing } from '@/constants';
+import { Typography, Spacing } from '@/constants';
 
 interface SectionHeaderProps {
   title: string;
@@ -32,16 +32,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 17,
-    lineHeight: 24,
-    color: Colors.text.primary,
+    ...Typography.sectionTitle,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
     marginTop: 2,
   },
   right: {

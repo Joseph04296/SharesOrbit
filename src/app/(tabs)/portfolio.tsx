@@ -19,7 +19,7 @@ import {
   mockPortfolioHistory,
   mockPortfolioSummary,
 } from '@/services/mockData';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatMwk } from '@/utils/format';
 import { PortfolioHolding, PortfolioPeriod } from '@/types';
 
@@ -287,16 +287,12 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
+    ...Typography.screenTitleCompact,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
     marginTop: 4,
     marginBottom: Spacing.md,
   },
@@ -321,8 +317,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent.mintSoft,
   },
   tabText: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 13,
+    lineHeight: 18,
     color: Colors.text.secondary,
   },
   tabTextActive: {
@@ -341,21 +338,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   overviewLabel: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
+    ...Typography.labelSmall,
     letterSpacing: 0.8,
     color: Colors.text.secondary,
   },
   overviewValue: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueDisplay,
     fontSize: 32,
     lineHeight: 38,
-    color: Colors.text.primary,
     marginTop: Spacing.sm,
   },
   overviewChange: {
-    fontFamily: FontFamily.medium,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
     marginTop: 4,
   },
   chartWrap: {
@@ -366,9 +362,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   sampleNote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: Spacing.sm,
   },
   sectionHeader: {
@@ -389,8 +383,9 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
+    lineHeight: 20,
     color: Colors.text.primary,
   },
   controlsRow: {
@@ -415,8 +410,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.secondary[700],
   },
   chipText: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 12,
+    lineHeight: 16,
     color: Colors.text.secondary,
   },
   chipTextActive: {
@@ -432,8 +428,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   sortText: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 12,
+    lineHeight: 16,
     color: Colors.text.muted,
   },
   sortTextActive: {
@@ -443,10 +440,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,

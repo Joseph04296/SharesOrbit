@@ -16,7 +16,7 @@ import {
   mockInstrumentInfo,
 } from '@/services/mockData';
 
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatMwk, formatSignedMwk, formatDate } from '@/utils/format';
 import { PortfolioPeriod } from '@/types';
 
@@ -231,42 +231,38 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontFamily: FontFamily.bold,
-    fontSize: 16,
+    ...Typography.label,
     color: Colors.secondary[700],
   },
   headerInfo: {
     flex: 1,
   },
   company: {
-    fontFamily: FontFamily.bold,
-    fontSize: 18,
-    color: Colors.text.primary,
+    ...Typography.h3,
   },
   ticker: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 13,
-    color: Colors.text.muted,
+    lineHeight: 19,
     marginTop: 2,
   },
   valueCard: {
     padding: Spacing.lg - 4,
   },
   valueLabel: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
+    ...Typography.label,
     color: Colors.text.secondary,
   },
   value: {
-    fontFamily: FontFamily.bold,
+    ...Typography.valueLarge,
     fontSize: 28,
     lineHeight: 36,
-    color: Colors.text.primary,
     marginTop: 4,
   },
   gain: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
     marginTop: 4,
   },
   chartWrap: {
@@ -276,10 +272,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
   },
   sampleNote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: Spacing.sm,
   },
   actionRow: {
@@ -302,7 +295,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary[600],
   },
   actionText: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.button,
     fontSize: 14,
     color: Colors.text.inverse,
   },
@@ -310,9 +303,9 @@ const styles = StyleSheet.create({
     color: Colors.primary[900],
   },
   sectionTitle: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.sectionTitle,
     fontSize: 17,
-    color: Colors.text.primary,
+    lineHeight: 24,
     marginTop: Spacing.xs,
   },
   listCard: {
@@ -337,24 +330,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   txTitle: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
+    ...Typography.label,
     color: Colors.text.primary,
   },
   txDate: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: 2,
   },
   txAmount: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.price,
     fontSize: 13,
-    color: Colors.text.primary,
+    lineHeight: 18,
   },
   emptyList: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
+    ...Typography.bodySmall,
     color: Colors.text.muted,
     paddingVertical: Spacing.md,
     textAlign: 'center',
@@ -366,19 +355,17 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   missingTitle: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.cardTitle,
     fontSize: 16,
-    color: Colors.text.primary,
+    lineHeight: 22,
   },
   backLink: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
     fontSize: 14,
     color: Colors.secondary[700],
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },

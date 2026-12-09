@@ -6,8 +6,7 @@ import {
   LineChart,
   User,
 } from 'lucide-react-native';
-import { Colors } from '@/constants';
-import { FontFamily } from '@/constants/Typography';
+import { Colors, Typography } from '@/constants';
 
 function TabIcon({
   focused,
@@ -39,8 +38,7 @@ export default function TabLayout() {
           paddingBottom: 8,
         },
         tabBarLabelStyle: {
-          fontFamily: FontFamily.medium,
-          fontSize: 11,
+          ...Typography.navLabel,
           marginTop: 2,
         },
       }}

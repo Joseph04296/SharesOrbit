@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Colors, Spacing, Radius, FontFamily } from '@/constants';
+import { Spacing, Radius, Typography } from '@/constants';
 import { AllocationSlice } from '@/types';
 
 interface PortfolioAllocationProps {
@@ -47,9 +47,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md - 2,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.text.primary,
+    ...Typography.cardTitle,
   },
   bar: {
     flexDirection: 'row',
@@ -77,13 +75,11 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
   },
   legendPercent: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.price,
     fontSize: 13,
-    color: Colors.text.primary,
+    lineHeight: 18,
   },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, Radius, FontFamily } from '@/constants';
+import { Colors, Radius, Typography } from '@/constants';
 import { PortfolioHolding } from '@/types';
 import { formatMwk } from '@/utils/format';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
@@ -62,8 +62,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   avatarText: {
-    fontFamily: FontFamily.bold,
-    fontSize: 13,
+    ...Typography.label,
     color: Colors.secondary[700],
   },
   info: {
@@ -72,27 +71,21 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   name: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   meta: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: 2,
   },
   right: {
     alignItems: 'flex-end',
   },
   value: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.primary,
+    ...Typography.price,
   },
   gain: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
+    ...Typography.change,
     marginTop: 2,
   },
 });

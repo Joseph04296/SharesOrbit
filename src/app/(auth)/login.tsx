@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, ScrollView, Pressable } from 'react-native';
 import { Link, router } from 'expo-router';
 import { Mail } from 'lucide-react-native';
-import { AuthShell, AuthHeader, AuthInput, AuthPasswordInput, AuthCheckbox } from '@/components/auth';
+import {
+  AuthShell,
+  AuthHeader,
+  AuthInput,
+  AuthPasswordInput,
+  AuthCheckbox,
+  SocialAuthButtons,
+} from '@/components/auth';
+import type { SocialProvider } from '@/components/auth';
 import { Button } from '@/components';
 import { auth, isValidEmail } from '@/services';
-import { Colors, Spacing, FontFamily } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -53,6 +61,12 @@ export default function LoginScreen() {
     } else {
       setFormError(result.message);
     }
+  };
+
+  const handleSocialUnavailable = (provider: SocialProvider) => {
+    setFormError(
+      `${provider} sign-in is not connected yet. Please use your email and password for now.`
+    );
   };
 
   return (
@@ -105,6 +119,8 @@ export default function LoginScreen() {
 
         <Button title="Sign In" onPress={handleSignIn} loading={loading} style={styles.submit} />
 
+        <SocialAuthButtons onUnavailable={handleSocialUnavailable} />
+
         <View style={styles.footer}>
           <Text style={styles.footerText}>New to SharesOrbit? </Text>
           <Link href="/register" asChild>
@@ -127,9 +143,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.bodySmall,
     color: Colors.error.dark,
   },
   row: {
@@ -139,7 +153,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   forgotLink: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
     fontSize: 13,
     color: Colors.secondary[700],
   },
@@ -152,13 +166,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   footerText: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 14,
-    color: Colors.text.secondary,
+    lineHeight: 20,
   },
   footerLink: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.secondary[700],
+    ...Typography.link,
   },
 });

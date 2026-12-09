@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import { Eye, EyeOff, TrendingUp, TrendingDown } from 'lucide-react-native';
 
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatMwk } from '@/utils/format';
 import { PortfolioSummary } from '@/types';
 import { DemoBadge } from './DemoBadge';
@@ -90,14 +90,14 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  sectionLabel: { fontFamily: FontFamily.regular, fontSize: 11, letterSpacing: 1, color: Colors.text.secondary },
+  sectionLabel: { ...Typography.labelSmall, letterSpacing: 1, color: Colors.text.secondary },
   iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
-  value: { fontFamily: FontFamily.regular, fontSize: 40, lineHeight: 48, color: Colors.text.primary, marginTop: Spacing.md, letterSpacing: -0.8 },
+  value: { ...Typography.valueDisplay, fontSize: 40, lineHeight: 48, marginTop: Spacing.md },
   performanceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, marginTop: Spacing.sm },
   performancePill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
   pillPositive: { backgroundColor: Colors.success.light },
   pillNegative: { backgroundColor: Colors.error.light },
-  performanceText: { fontFamily: FontFamily.semiBold, fontSize: 13 },
-  performanceLabel: { fontFamily: FontFamily.regular, fontSize: 13, color: Colors.text.secondary },
+  performanceText: { ...Typography.change, fontSize: 13, lineHeight: 18 },
+  performanceLabel: { ...Typography.bodySmall, fontSize: 13, lineHeight: 18, color: Colors.text.secondary },
 });

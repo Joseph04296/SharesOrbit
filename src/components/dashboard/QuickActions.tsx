@@ -3,7 +3,7 @@ import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight, Briefcase, FileText } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
-import { Colors, Spacing, FontFamily } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const ACTIONS = [
@@ -89,8 +89,10 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   label: {
-    fontFamily: FontFamily.medium,
+    ...Typography.labelSmall,
     fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.2,
     color: Colors.text.secondary,
     textAlign: 'center',
   },

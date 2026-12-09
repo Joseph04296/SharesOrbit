@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight, FileText } from 'lucide-react-native';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { Activity } from '@/types';
 import { formatSignedMwk, formatDate } from '@/utils/format';
 
@@ -89,9 +89,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   title: {
-    fontFamily: FontFamily.medium,
-    fontSize: 15,
-    color: Colors.text.secondary,
+    ...Typography.sectionTitle,
+    fontSize: 16,
+    lineHeight: 22,
   },
   row: {
     flexDirection: 'row',
@@ -113,14 +113,12 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   itemTitle: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 13,
-    color: Colors.text.primary,
+    lineHeight: 18,
   },
   itemDate: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: 2,
   },
   right: {
@@ -128,8 +126,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   amount: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
   },
   statusPill: {
     borderRadius: Radius.full,
@@ -137,7 +136,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   statusText: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.labelSmall,
     fontSize: 10,
+    lineHeight: 13,
   },
 });

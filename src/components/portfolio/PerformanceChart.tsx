@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { DemoBadge } from '@/components/dashboard/DemoBadge';
-import { Colors, FontFamily } from '@/constants';
+import { Colors, Typography } from '@/constants';
 import { PerformancePoint, PortfolioPeriod } from '@/types';
 
 const PERIOD_DAYS: Record<PortfolioPeriod, number> = {
@@ -101,8 +101,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   change: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
   },
   periodRow: {
     flexDirection: 'row',
@@ -110,8 +111,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   period: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 12,
+    lineHeight: 16,
     color: Colors.text.muted,
     paddingVertical: 4,
     paddingHorizontal: 10,

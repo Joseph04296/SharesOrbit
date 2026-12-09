@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Colors, Spacing, FontFamily } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 import { MarketIndex, Stock } from '@/types';
 import { formatMwk } from '@/utils/format';
 
@@ -96,9 +96,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   indexTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.primary,
+    ...Typography.cardTitle,
   },
   indexRow: {
     flexDirection: 'row',
@@ -106,26 +104,23 @@ const styles = StyleSheet.create({
     gap: Spacing.sm + 2,
   },
   indexValue: {
-    fontFamily: FontFamily.bold,
+    ...Typography.valueLarge,
     fontSize: 24,
-    color: Colors.text.primary,
+    lineHeight: 30,
   },
   indexChange: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
   },
   sampleNote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
   },
   watchCard: {
     paddingTop: Spacing.md,
   },
   watchTitle: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    color: Colors.text.primary,
+    ...Typography.sectionTitle,
     marginBottom: Spacing.xs,
   },
   stockRow: {
@@ -141,27 +136,21 @@ const styles = StyleSheet.create({
     marginRight: Spacing.md,
   },
   stockSymbol: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   stockName: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: 2,
   },
   stockPriceCol: {
     alignItems: 'flex-end',
   },
   stockPrice: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.primary,
+    ...Typography.price,
   },
   stockChange: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
+    ...Typography.change,
     marginTop: 2,
   },
 });

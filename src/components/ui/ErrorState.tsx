@@ -1,7 +1,7 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { AlertCircle } from 'lucide-react-native';
 
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -59,17 +59,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    lineHeight: 22,
-    color: Colors.text.primary,
+    ...Typography.cardTitle,
     textAlign: 'center',
   },
   message: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    lineHeight: 19,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
     textAlign: 'center',
     maxWidth: 320,
   },

@@ -18,7 +18,7 @@ import { ContentContainer, ErrorState, Skeleton } from '@/components/ui';
 import { PortfolioSummaryCard } from '@/components/dashboard/PortfolioSummaryCard';
 import { MiniSparkline } from '@/components/dashboard/MiniSparkline';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { userAvatar } from '@/constants/companyLogos';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -348,33 +348,33 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  greeting: { fontFamily: FontFamily.regular, fontSize: 13, color: Colors.text.secondary },
-  name: { fontFamily: FontFamily.semiBold, fontSize: 24, lineHeight: 30, color: Colors.text.primary, marginTop: 1, letterSpacing: -0.3 },
+  greeting: { ...Typography.caption, fontSize: 13, lineHeight: 18, color: Colors.text.secondary },
+  name: { ...Typography.h2, marginTop: 1 },
   iconButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.surface.card, borderWidth: 1, borderColor: Colors.border.default, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
   badge: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.accent.mint },
   sectionBlock: { gap: Spacing.md },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
-  sectionTitle: { fontFamily: FontFamily.medium, fontSize: 15, lineHeight: 22, color: Colors.text.secondary },
+  sectionTitle: { ...Typography.sectionTitle },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4 },
-  linkText: { fontFamily: FontFamily.medium, fontSize: 13, color: Colors.accent.mint },
+  linkText: { ...Typography.link, fontSize: 13, lineHeight: 18 },
   holdingsScroll: { gap: Spacing.md, paddingRight: Spacing.md },
   holdingCard: { backgroundColor: Colors.surface.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border.light, minHeight: 200, overflow: 'hidden' },
   holdingTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingTop: Spacing.md },
   holdingTitleWrap: { flex: 1, paddingRight: Spacing.sm },
-  holdingTicker: { fontFamily: FontFamily.semiBold, fontSize: 16, lineHeight: 22, color: Colors.text.primary },
-  holdingName: { fontFamily: FontFamily.regular, fontSize: 12, lineHeight: 16, color: Colors.text.muted, marginTop: 2 },
-  holdingPrice: { fontFamily: FontFamily.semiBold, fontSize: 20, lineHeight: 26, color: Colors.text.primary, marginTop: Spacing.md, paddingHorizontal: Spacing.md },
-  holdingChange: { fontFamily: FontFamily.medium, fontSize: 13, lineHeight: 18, marginTop: 4, paddingHorizontal: Spacing.md },
+  holdingTicker: { ...Typography.valueSmall, fontSize: 16, lineHeight: 22 },
+  holdingName: { ...Typography.caption, marginTop: 2 },
+  holdingPrice: { ...Typography.valueMedium, marginTop: Spacing.md, paddingHorizontal: Spacing.md },
+  holdingChange: { ...Typography.change, fontSize: 13, lineHeight: 18, marginTop: 4, paddingHorizontal: Spacing.md },
   holdingChartWrap: { marginTop: 'auto', paddingTop: Spacing.md },
   watchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, gap: Spacing.sm + 2 },
   watchInfo: { flex: 1 },
-  watchTicker: { fontFamily: FontFamily.semiBold, fontSize: 15, lineHeight: 20, color: Colors.text.primary },
-  watchName: { fontFamily: FontFamily.regular, fontSize: 12, lineHeight: 16, color: Colors.text.muted, marginTop: 2 },
+  watchTicker: { ...Typography.valueSmall },
+  watchName: { ...Typography.caption, marginTop: 2 },
   watchPriceCol: { alignItems: 'flex-end', minWidth: 84 },
-  watchPrice: { fontFamily: FontFamily.semiBold, fontSize: 14, color: Colors.text.primary },
-  watchChange: { fontFamily: FontFamily.medium, fontSize: 12, marginTop: 3 },
+  watchPrice: { ...Typography.price },
+  watchChange: { ...Typography.change, marginTop: 3 },
   rowDivider: { height: 1, backgroundColor: Colors.border.light },
-  sampleNote: { fontFamily: FontFamily.regular, fontSize: 11, color: Colors.text.muted, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
-  footnote: { fontFamily: FontFamily.regular, fontSize: 11, lineHeight: 16, color: Colors.text.muted, textAlign: 'center', paddingHorizontal: Spacing.sm },
+  sampleNote: { ...Typography.footnote, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
+  footnote: { ...Typography.footnote, textAlign: 'center', paddingHorizontal: Spacing.sm },
 });

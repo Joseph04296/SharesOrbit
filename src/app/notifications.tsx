@@ -5,7 +5,7 @@ import { Bell } from 'lucide-react-native';
 
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { mockNotifications } from '@/services';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatDate } from '@/utils/format';
 
 export default function NotificationsScreen() {
@@ -61,16 +61,12 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
+    ...Typography.screenTitleCompact,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
     marginTop: 4,
     marginBottom: Spacing.lg,
   },
@@ -106,21 +102,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.label,
     fontSize: 14,
-    color: Colors.text.primary,
+    lineHeight: 20,
   },
   body: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 12,
     lineHeight: 18,
-    color: Colors.text.secondary,
     marginTop: 3,
   },
   date: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: 4,
   },
   unreadDot: {

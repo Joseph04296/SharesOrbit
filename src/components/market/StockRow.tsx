@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
 import { Search, Star } from 'lucide-react-native';
-import { Colors, Radius, FontFamily } from '@/constants';
+import { Colors, Radius, Typography } from '@/constants';
 import { Stock } from '@/types';
 import { formatMwk } from '@/utils/format';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
@@ -137,9 +137,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   avatarText: {
-    fontFamily: FontFamily.bold,
+    ...Typography.label,
     fontSize: 12,
-    color: Colors.text.primary,
+    lineHeight: 16,
   },
   info: {
     flex: 1,
@@ -147,23 +147,18 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   symbol: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   name: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: 2,
   },
   right: {
     alignItems: 'flex-end',
   },
   price: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.primary,
+    ...Typography.price,
   },
   changePill: {
     borderRadius: Radius.full,
@@ -172,8 +167,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   changeText: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 11,
+    lineHeight: 15,
   },
   star: {
     padding: 8,
@@ -191,9 +187,9 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
-    color: Colors.text.primary,
+    lineHeight: 20,
   },
   chipsRow: {
     flexDirection: 'row',
@@ -213,8 +209,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.secondary[700],
   },
   chipText: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 12,
+    lineHeight: 16,
     color: Colors.text.secondary,
   },
   chipTextActive: {

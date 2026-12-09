@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import type { OrderStatus } from '@/types';
 
 const STATUS_STYLES: Record<OrderStatus, { bg: string; text: string; label: string }> = {
@@ -26,7 +26,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   text: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.labelSmall,
     fontSize: 11,
+    lineHeight: 15,
   },
 });

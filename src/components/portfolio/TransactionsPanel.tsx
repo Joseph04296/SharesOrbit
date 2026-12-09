@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components';
 import { CompanyLogo } from '@/components/ui';
 import { mockStocks, mockTransactions } from '@/services';
-import { Colors, FontFamily, Spacing } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 import { formatDate, formatMwk } from '@/utils/format';
 import type { Transaction } from '@/types';
 
@@ -63,8 +63,9 @@ export function TransactionsPanel() {
 
 const styles = StyleSheet.create({
   sectionTitle: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 15,
+    lineHeight: 20,
     color: Colors.text.secondary,
     marginBottom: Spacing.sm,
   },
@@ -84,20 +85,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   type: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.valueSmall,
     fontSize: 14,
-    color: Colors.text.primary,
   },
   name: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.text.secondary,
     marginTop: 2,
   },
   date: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: 2,
   },
   right: {
@@ -105,19 +102,13 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   total: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
+    ...Typography.price,
   },
   units: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },

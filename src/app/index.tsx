@@ -1,13 +1,15 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 
 import { Button } from '@/components';
+import { BrandMark } from '@/components/auth';
 import { auth } from '@/services';
-import { Colors, FontFamily, Spacing } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 
-const logo = require('../../assets/images/white SharesOrbit Fintech Orbit Logo.png');
+// Swap this for the final onboarding artwork when it is supplied.
+const heroImage = require('../../assets/images/logo-glow.png');
 
 export default function OnboardingScreen() {
   const handleGetStarted = async () => {
@@ -19,26 +21,34 @@ export default function OnboardingScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <StatusBar style="light" />
       <View style={styles.container}>
-        <View style={styles.topCopy}>
-          <Text style={styles.headline}>Invest in your future, one share at a time</Text>
+        <View style={styles.topBar}>
+          <BrandMark height={32} />
         </View>
 
-        <View style={styles.logoWrap}>
-          <Image
-            source={logo}
-            style={styles.logo}
-            resizeMode="contain"
-            accessible
-            accessibilityLabel="SharesOrbit logo"
-          />
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          <View style={styles.heroWrap}>
+            <Image
+              source={heroImage}
+              style={styles.hero}
+              resizeMode="contain"
+              accessible
+              accessibilityLabel="SharesOrbit investing illustration"
+            />
+          </View>
+
+          <Text style={styles.headline}>Invest Smarter, Grow Faster</Text>
+          <Text style={styles.subheading}>
+            Trade stocks, monitor market trends, and get expert insights, all from a single
+            powerful platform
+          </Text>
+        </ScrollView>
 
         <View style={styles.footer}>
-          <Button
-            title="Let's get started"
-            onPress={handleGetStarted}
-            style={styles.button}
-          />
+          <Button title="Get Started" onPress={handleGetStarted} style={styles.button} />
           <Pressable
             onPress={() => router.push('/login')}
             accessibilityRole="button"
@@ -61,32 +71,44 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.xl,
+    paddingTop: Spacing.sm,
     paddingBottom: Spacing.lg,
   },
-  topCopy: {
-    paddingTop: Spacing.lg,
+  topBar: {
+    alignItems: 'flex-start',
+    paddingVertical: Spacing.sm,
   },
-  headline: {
-    fontFamily: FontFamily.medium,
-    fontSize: 32,
-    lineHeight: 40,
-    letterSpacing: -0.4,
-    color: Colors.text.inverse,
-    textAlign: 'center',
-  },
-  logoWrap: {
-    flex: 1,
+  content: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.xl,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.xl,
   },
-  logo: {
-    width: '82%',
-    maxWidth: 340,
-    height: 160,
+  heroWrap: {
+    width: '100%',
+    maxWidth: 320,
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.lg,
+  },
+  hero: {
+    width: '100%',
+    height: '100%',
+  },
+  headline: {
+    ...Typography.display,
+    fontSize: 32,
+    lineHeight: 39,
+    textAlign: 'center',
+  },
+  subheading: {
+    ...Typography.body,
+    textAlign: 'center',
+    marginTop: Spacing.md,
+    maxWidth: 360,
   },
   footer: {
     gap: Spacing.md,
@@ -104,13 +126,13 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   loginPrompt: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 14,
+    lineHeight: 20,
     color: Colors.text.secondary,
   },
   loginLink: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
     fontSize: 14,
-    color: Colors.accent.mint,
   },
 });

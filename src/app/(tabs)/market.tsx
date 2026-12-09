@@ -8,7 +8,7 @@ import { DemoBadge } from '@/components/dashboard';
 import { SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
 import { mockMarketIndex, mockStocks } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
-import { Colors, FontFamily, Spacing } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 
 function sectorOf(stockId: string): string {
   const map: Record<string, string> = {
@@ -177,16 +177,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
+    ...Typography.screenTitleCompact,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
     marginTop: 4,
     marginBottom: Spacing.lg,
   },
@@ -200,25 +196,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   indexName: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.text.primary,
+    ...Typography.cardTitle,
   },
   indexChange: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.change,
     fontSize: 13,
+    lineHeight: 18,
   },
   indexValue: {
-    fontFamily: FontFamily.bold,
+    ...Typography.valueLarge,
     fontSize: 28,
     lineHeight: 34,
-    color: Colors.text.primary,
     marginTop: 4,
   },
   sampleNote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     marginTop: 4,
   },
   controls: {
@@ -233,22 +225,22 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   toggle: {
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 14,
+    lineHeight: 20,
     color: Colors.text.muted,
   },
   toggleActive: {
+    ...Typography.label,
+    fontSize: 14,
+    lineHeight: 20,
     color: Colors.secondary[700],
-    fontFamily: FontFamily.semiBold,
   },
   listCard: {
     paddingVertical: Spacing.xs,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,

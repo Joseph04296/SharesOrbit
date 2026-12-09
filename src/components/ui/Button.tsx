@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 
 interface ButtonProps {
   title: string;
@@ -86,9 +86,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   title: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    ...Typography.button,
   },
   primaryTitle: {
     color: Colors.primary[900],

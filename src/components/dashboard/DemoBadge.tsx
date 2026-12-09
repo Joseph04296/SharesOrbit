@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, Radius, FontFamily } from '@/constants';
+import { Colors, Radius, Typography } from '@/constants';
 
 export function DemoBadge({ style }: { style?: object }) {
   return (
@@ -20,8 +20,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.border.light,
   },
   text: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.labelSmall,
     fontSize: 10,
+    lineHeight: 14,
     letterSpacing: 0.5,
     color: Colors.text.secondary,
   },

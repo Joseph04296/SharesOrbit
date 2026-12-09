@@ -6,7 +6,7 @@ import { FileText } from 'lucide-react-native';
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
 import { mockStatements } from '@/services';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 
 export default function StatementsScreen() {
   return (
@@ -69,16 +69,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
+    ...Typography.screenTitleCompact,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
     marginTop: 4,
     marginBottom: Spacing.lg,
   },
@@ -110,26 +106,22 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.label,
     fontSize: 14,
-    color: Colors.text.primary,
+    lineHeight: 20,
   },
   period: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: 2,
   },
   size: {
-    fontFamily: FontFamily.medium,
+    ...Typography.labelSmall,
     fontSize: 12,
+    lineHeight: 16,
     color: Colors.text.secondary,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    lineHeight: 16,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     marginTop: Spacing.lg,
   },

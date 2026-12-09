@@ -5,7 +5,7 @@ import { Mail, Phone, User } from 'lucide-react-native';
 import { AuthShell, AuthHeader, AuthInput, AuthPasswordInput, AuthCheckbox } from '@/components/auth';
 import { Button } from '@/components';
 import { auth, isValidEmail, isValidMalawiPhone, isStrongPassword } from '@/services';
-import { Colors, Spacing, FontFamily } from '@/constants';
+import { Colors, Spacing, Typography } from '@/constants';
 
 interface FieldErrors {
   fullName?: string;
@@ -74,8 +74,8 @@ export default function RegisterScreen() {
     <AuthShell>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <AuthHeader
-          title="Create your account"
-          subtitle="Start investing on the Malawi Stock Exchange in minutes."
+          title="Join the Future of Investing"
+          subtitle="Create your free account and start building your investment portfolio with confidence and ease"
         />
 
         {formError && (
@@ -186,9 +186,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    fontFamily: FontFamily.medium,
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.bodySmall,
     color: Colors.error.dark,
   },
   codeBadge: {
@@ -198,16 +196,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   codeText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 13,
+    ...Typography.label,
     color: Colors.text.secondary,
   },
   termsRow: {
     marginBottom: Spacing.lg,
   },
   termsError: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
+    ...Typography.caption,
     color: Colors.error.main,
     marginTop: Spacing.xs,
     marginLeft: 30,
@@ -221,13 +217,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   footerText: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 14,
-    color: Colors.text.secondary,
+    lineHeight: 20,
   },
   footerLink: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 14,
-    color: Colors.secondary[700],
+    ...Typography.link,
   },
 });

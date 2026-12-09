@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 
-import { Colors, FontFamily } from '@/constants';
+import { Colors, Typography } from '@/constants';
 import { companyLogos } from '@/constants/companyLogos';
 
 interface CompanyLogoProps {
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.label,
     color: Colors.text.primary,
     letterSpacing: 0.4,
   },

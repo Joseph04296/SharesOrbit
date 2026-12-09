@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { Colors, FontFamily } from '@/constants';
+import { Colors, Typography } from '@/constants';
 
 interface AuthCheckboxProps {
   checked: boolean;
@@ -57,13 +57,12 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    lineHeight: 18,
+    ...Typography.bodySmall,
     color: Colors.text.secondary,
   },
   link: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
+    fontSize: 13,
     color: Colors.secondary[700],
   },
 });

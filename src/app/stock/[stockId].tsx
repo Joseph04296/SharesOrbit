@@ -13,7 +13,7 @@ import {
   mockInstrumentInfo,
 } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
-import { Colors, Radius, Spacing, FontFamily } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { formatMwk } from '@/utils/format';
 import { PortfolioPeriod } from '@/types';
 
@@ -213,22 +213,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontFamily: FontFamily.bold,
-    fontSize: 16,
+    ...Typography.label,
     color: Colors.secondary[700],
   },
   headerInfo: {
     flex: 1,
   },
   company: {
-    fontFamily: FontFamily.bold,
-    fontSize: 18,
-    color: Colors.text.primary,
+    ...Typography.h3,
   },
   ticker: {
-    fontFamily: FontFamily.regular,
+    ...Typography.bodySmall,
     fontSize: 13,
-    color: Colors.text.muted,
+    lineHeight: 19,
     marginTop: 2,
   },
   priceCard: {
@@ -242,9 +239,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   price: {
-    fontFamily: FontFamily.bold,
-    fontSize: 26,
-    color: Colors.text.primary,
+    ...Typography.valueLarge,
   },
   changePill: {
     borderRadius: Radius.full,
@@ -252,17 +247,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   changeText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 12,
+    ...Typography.change,
   },
   statsCard: {
     paddingVertical: Spacing.md,
   },
   sampleNote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: Colors.text.muted,
+    ...Typography.caption,
     marginTop: Spacing.sm,
   },
   buyButton: {
@@ -275,7 +266,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent.mint,
   },
   buyButtonText: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.button,
     fontSize: 14,
     color: Colors.primary[900],
   },
@@ -286,19 +277,17 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   missingTitle: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.cardTitle,
     fontSize: 16,
-    color: Colors.text.primary,
+    lineHeight: 22,
   },
   backLink: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.link,
     fontSize: 14,
     color: Colors.secondary[700],
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },

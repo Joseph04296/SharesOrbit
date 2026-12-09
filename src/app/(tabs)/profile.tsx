@@ -7,7 +7,7 @@ import { Card, ContentContainer } from '@/components';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { auth } from '@/services';
 import { mockUser } from '@/services/mockData';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants';
+import { Colors, Radius, Spacing, Typography } from '@/constants';
 import { userAvatar } from '@/constants/companyLogos';
 
 export default function ProfileScreen() {
@@ -95,16 +95,12 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    fontFamily: FontFamily.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    color: Colors.text.primary,
+    ...Typography.screenTitleCompact,
   },
   subtitle: {
-    fontFamily: FontFamily.regular,
+    ...Typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
     marginTop: 4,
     marginBottom: Spacing.lg,
   },
@@ -131,20 +127,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontFamily: FontFamily.semiBold,
+    ...Typography.sectionTitle,
     fontSize: 17,
-    color: Colors.text.primary,
+    lineHeight: 24,
   },
   email: {
-    fontFamily: FontFamily.regular,
-    fontSize: 13,
-    color: Colors.text.secondary,
+    ...Typography.bodySmall,
     marginTop: 2,
   },
   account: {
-    fontFamily: FontFamily.medium,
-    fontSize: 12,
-    color: Colors.text.muted,
+    ...Typography.labelSmall,
     marginTop: 4,
   },
   menuCard: {
@@ -175,9 +167,9 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
-    fontFamily: FontFamily.medium,
+    ...Typography.label,
     fontSize: 15,
-    color: Colors.text.primary,
+    lineHeight: 20,
   },
   signOut: {
     flexDirection: 'row',
@@ -191,17 +183,14 @@ const styles = StyleSheet.create({
     minHeight: 52,
   },
   signOutText: {
-    fontFamily: FontFamily.semiBold,
-    fontSize: 15,
+    ...Typography.button,
     color: Colors.error.main,
   },
   pressed: {
     opacity: 0.7,
   },
   footnote: {
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    color: Colors.text.muted,
+    ...Typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,
