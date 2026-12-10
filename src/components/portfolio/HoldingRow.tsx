@@ -53,8 +53,6 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
   },
   avatar: {
     width: 40,

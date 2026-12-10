@@ -135,7 +135,9 @@ export default function PortfolioScreen() {
 
           {activeTab === 'holdings' ? (
             <>
-              <Card style={styles.overviewCard}>
+              <SectionHeader title="Overview" style={styles.sectionHeaderTop} />
+
+              <View style={styles.overviewBlock}>
                 <View style={styles.overviewHeader}>
                   <Text style={styles.overviewLabel}>TOTAL PORTFOLIO VALUE</Text>
                   <DemoBadge />
@@ -154,9 +156,11 @@ export default function PortfolioScreen() {
                 <View style={styles.chartWrap}>
                   <PerformanceChart history={mockPortfolioHistory} period={period} onPeriodChange={setPeriod} />
                 </View>
-              </Card>
+              </View>
 
-              <Card style={styles.statsCard}>
+              <PortfolioAllocation allocation={mockAllocation} />
+
+              <View style={styles.statsWrap}>
                 <StatGrid
                   items={[
                     { label: 'Total invested', value: formatMwk(totalCost) },
@@ -176,9 +180,7 @@ export default function PortfolioScreen() {
                   ]}
                 />
                 <Text style={styles.sampleNote}>Illustrative figures — not live account data.</Text>
-              </Card>
-
-              <PortfolioAllocation allocation={mockAllocation} />
+              </View>
 
               <SectionHeader
                 title="My holdings"
@@ -332,9 +334,8 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   pressed: {
     opacity: 0.72,
   },
-  overviewCard: {
-    padding: Spacing.lg,
-    marginBottom: Spacing.md,
+  overviewBlock: {
+    marginBottom: Spacing.lg,
   },
   overviewHeader: {
     flexDirection: 'row',
@@ -361,13 +362,15 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   chartWrap: {
     marginTop: Spacing.lg,
   },
-  statsCard: {
-    paddingVertical: Spacing.md,
-    marginBottom: Spacing.md,
+  statsWrap: {
+    marginBottom: Spacing.lg,
   },
   sampleNote: {
     ...typography.footnote,
     marginTop: Spacing.sm,
+  },
+  sectionHeaderTop: {
+    marginBottom: Spacing.md,
   },
   sectionHeader: {
     marginTop: Spacing.lg,

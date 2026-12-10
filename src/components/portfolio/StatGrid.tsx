@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Radius } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface StatItemProps {
@@ -42,12 +41,7 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   item: {
     flexBasis: '47%',
     flexGrow: 1,
-    backgroundColor: colors.surface.subtle,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colors.border.light,
+    paddingVertical: 8,
   },
   label: {
     ...typography.caption,

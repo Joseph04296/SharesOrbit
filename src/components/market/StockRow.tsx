@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
-import { Search, Star } from 'lucide-react-native';
+import { Search } from 'lucide-react-native';
 import { Radius } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Stock } from '@/types';
@@ -8,64 +8,48 @@ import { CompanyLogo } from '@/components/ui/CompanyLogo';
 
 interface StockRowProps {
   stock: Stock;
-  inWatchlist: boolean;
-  onToggleWatch: () => void;
   onPress: () => void;
 }
 
-export function StockRow({ stock, inWatchlist, onToggleWatch, onPress }: StockRowProps) {
+export function StockRow({ stock, onPress }: StockRowProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useTheme();
   const positive = stock.change >= 0;
 
   return (
-    <View style={styles.row}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={`${stock.name}, ${formatMwk(stock.price)}`}
-        style={({ pressed }) => [styles.main, pressed && { opacity: 0.7 }]}
-      >
-        <CompanyLogo name={stock.name} symbol={stock.symbol} size={38} />
-        <View style={styles.info}>
-          <Text style={styles.symbol}>{stock.symbol}</Text>
-          <Text style={styles.name} numberOfLines={1}>
-            {stock.name}
-          </Text>
-        </View>
-        <View style={styles.right}>
-          <Text style={styles.price}>{formatMwk(stock.price)}</Text>
-          <View
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${stock.name}, ${formatMwk(stock.price)}`}
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+    >
+      <CompanyLogo name={stock.name} symbol={stock.symbol} size={38} />
+      <View style={styles.info}>
+        <Text style={styles.symbol}>{stock.symbol}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {stock.name}
+        </Text>
+      </View>
+      <View style={styles.right}>
+        <Text style={styles.price}>{formatMwk(stock.price)}</Text>
+        <View
+          style={[
+            styles.changePill,
+            { backgroundColor: positive ? colors.success.light : colors.error.light },
+          ]}
+        >
+          <Text
             style={[
-              styles.changePill,
-              { backgroundColor: positive ? colors.success.light : colors.error.light },
+              styles.changeText,
+              { color: positive ? colors.success.main : colors.error.main },
             ]}
           >
-            <Text
-              style={[
-                styles.changeText,
-                { color: positive ? colors.success.main : colors.error.main },
-              ]}
-            >
-              {positive ? '+' : ''}
-              {stock.changePercent.toFixed(2)}%
-            </Text>
-          </View>
+            {positive ? '+' : ''}
+            {stock.changePercent.toFixed(2)}%
+          </Text>
         </View>
-      </Pressable>
-      <Pressable
-        onPress={onToggleWatch}
-        accessibilityRole="button"
-        accessibilityLabel={inWatchlist ? `Remove ${stock.symbol} from watchlist` : `Add ${stock.symbol} to watchlist`}
-        style={({ pressed }) => [styles.star, pressed && { opacity: 0.5 }]}
-      >
-        <Star
-          size={18}
-          color={inWatchlist ? colors.warning.main : colors.border.strong}
-          fill={inWatchlist ? colors.warning.main : 'transparent'}
-        />
-      </Pressable>
-    </View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -126,13 +110,6 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: colors.border.light,
-  },
-  main: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
   },
   avatar: {
     width: 38,
@@ -177,9 +154,6 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     ...typography.change,
     fontSize: 11,
     lineHeight: 15,
-  },
-  star: {
-    padding: 8,
   },
   searchWrap: {
     flexDirection: 'row',

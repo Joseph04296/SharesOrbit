@@ -63,14 +63,6 @@ export default function MarketScreen() {
     return list;
   }, [query, sector, showWatchlist, watchlist]);
 
-  const toggleWatch = (id: string) => {
-    const next = watchlist.includes(id)
-      ? watchlist.filter((item) => item !== id)
-      : [...watchlist, id];
-    setWatchlist(next);
-    void watchlistStore.set(next);
-  };
-
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -135,7 +127,7 @@ export default function MarketScreen() {
                 title="Nothing here yet"
                 message={
                   showWatchlist
-                    ? 'Tap the star next to any company to add it to your watchlist.'
+                    ? 'Open a company and tap the star to add it to your watchlist.'
                     : 'Try a different search or sector filter.'
                 }
               />
@@ -144,8 +136,6 @@ export default function MarketScreen() {
                 <StockRow
                   key={stock.id}
                   stock={stock}
-                  inWatchlist={watchlist.includes(stock.id)}
-                  onToggleWatch={() => toggleWatch(stock.id)}
                   onPress={() =>
                     router.push({ pathname: '/stock/[stockId]', params: { stockId: stock.id } })
                   }
