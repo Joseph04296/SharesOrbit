@@ -1,6 +1,7 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { Bell, ChevronRight, FileText, LogOut, Moon, Smartphone, Sun } from 'lucide-react-native';
 
 import { Card, ContentContainer } from '@/components';
@@ -85,7 +86,10 @@ export default function ProfileScreen() {
                 return (
                   <Pressable
                     key={value}
-                    onPress={() => setMode(value)}
+                    onPress={() => {
+                      void Haptics.selectionAsync().catch(() => {});
+                      setMode(value);
+                    }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={`${label} theme`}

@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
 import { SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
+import { api } from '@/services';
 import { mockMarketIndex, mockStocks } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
 import { Spacing } from '@/constants';
@@ -32,6 +33,8 @@ export default function MarketScreen() {
   const [sector, setSector] = useState('All');
   const [showWatchlist, setShowWatchlist] = useState(false);
   const [watchlist, setWatchlist] = useState<string[]>([]);
+  const [stocks, setStocks] = useState(mockStocks);
+  const [refreshing, setRefreshing] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -46,12 +49,12 @@ export default function MarketScreen() {
   );
 
   const sectors = useMemo(
-    () => ['All', ...Array.from(new Set(mockStocks.map((s) => sectorOf(s.id))))],
-    [],
+    () => ['All', ...Array.from(new Set(stocks.map((s) => sectorOf(s.id))))],
+    [stocks],
   );
 
   const visible = useMemo(() => {
-    let list = mockStocks;
+    let list = stocks;
     if (showWatchlist) list = list.filter((s) => watchlist.includes(s.id));
     if (sector !== 'All') list = list.filter((s) => sectorOf(s.id) === sector);
     const q = query.trim().toLowerCase();
@@ -61,11 +64,36 @@ export default function MarketScreen() {
       );
     }
     return list;
-  }, [query, sector, showWatchlist, watchlist]);
+  }, [query, sector, showWatchlist, watchlist, stocks]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const [nextStocks, savedWatchlist] = await Promise.all([
+        api.getStocks(),
+        watchlistStore.get(),
+      ]);
+      setStocks(nextStocks);
+      setWatchlist(savedWatchlist);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent.mint}
+            colors={[colors.accent.mint]}
+          />
+        }
+      >
         <ContentContainer>
           <View style={styles.headerRow}>
             <Text style={styles.title}>Market Watch</Text>

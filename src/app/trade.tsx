@@ -14,6 +14,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from 'expo-haptics';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -181,9 +182,11 @@ function TradeFlow({
     const validationError = validate();
     if (validationError) {
       setError(validationError);
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
       return;
     }
     setError(null);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     setStep('review');
   };
 
@@ -192,6 +195,7 @@ function TradeFlow({
     if (validationError) {
       setError(validationError);
       setStep('entry');
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
       return;
     }
     setSubmitting(true);
@@ -205,8 +209,10 @@ function TradeFlow({
       });
       setSubmittedOrder(order);
       setStep('confirmation');
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch {
       setError('Unable to submit the instruction. Please try again.');
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     } finally {
       setSubmitting(false);
     }

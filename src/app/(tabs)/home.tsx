@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
   Easing,
   Image,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,7 +12,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Bell, ChevronRight } from 'lucide-react-native';
 
 import { ContentContainer, ErrorState, Skeleton } from '@/components/ui';
@@ -25,7 +26,8 @@ import { useAsyncData } from '@/hooks/useAsyncData';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { dashboardService } from '@/services/dashboard';
-import { mockNotifications, mockUser } from '@/services/mockData';
+import { notificationStore } from '@/services';
+import { mockUser } from '@/services/mockData';
 import { formatMwk } from '@/utils/format';
 import type { PortfolioHolding, Stock } from '@/types';
 
@@ -185,8 +187,26 @@ export default function HomeScreen() {
   const activities = useAsyncData(() => dashboardService.getActivities());
   const holdings = useAsyncData(() => dashboardService.getHoldings());
 
-  const unreadCount = mockNotifications.filter((n) => !n.read).length;
-  const loading = summary.loading || watchlist.loading || activities.loading || holdings.loading;
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      notificationStore.unreadCount().then((count) => {
+        if (active) setUnreadCount(count);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  const loading =
+    (summary.loading && !summary.data) ||
+    (watchlist.loading && !watchlist.data) ||
+    (activities.loading && !activities.data) ||
+    (holdings.loading && !holdings.data);
   const error = summary.error || watchlist.error || activities.error || holdings.error;
   const firstName = displayUser.fullName.split(' ')[0] ?? 'Investor';
   const greeting = getGreeting();
@@ -198,6 +218,21 @@ export default function HomeScreen() {
     void watchlist.refresh();
     void activities.refresh();
     void holdings.refresh();
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await Promise.all([
+        summary.refresh(),
+        watchlist.refresh(),
+        activities.refresh(),
+        holdings.refresh(),
+      ]);
+      setUnreadCount(await notificationStore.unreadCount());
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   if (loading) {
@@ -227,6 +262,14 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent.mint}
+            colors={[colors.accent.mint]}
+          />
+        }
       >
         <ContentContainer maxWidth={860} style={styles.container}>
           <Reveal delay={0} reduceMotion={reduceMotion}>

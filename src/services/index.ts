@@ -1,6 +1,7 @@
 import { api } from './api';
 import { auth } from './auth';
 import { dashboardService } from './dashboard';
+import { notificationStore } from './notifications';
 import { orderStore } from './orders';
 import { watchlistStore } from './watchlist';
 import type { AuthResult } from './auth';
@@ -31,7 +32,7 @@ import {
   mockStockHistories,
 } from './mockData';
 
-export { api, auth, dashboardService, orderStore, watchlistStore, isValidEmail, isValidMalawiPhone, isStrongPassword };
+export { api, auth, dashboardService, notificationStore, orderStore, watchlistStore, isValidEmail, isValidMalawiPhone, isStrongPassword };
 export type { AuthResult, NewOrder };
 export {
   mockUser,

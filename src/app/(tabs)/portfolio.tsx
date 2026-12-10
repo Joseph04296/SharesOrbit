@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowUpDown, Search } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import {
   StatGrid,
   TransactionsPanel,
 } from '@/components/portfolio';
+import { api } from '@/services';
 import {
   mockAllocation,
   mockPortfolio,
@@ -57,6 +58,8 @@ export default function PortfolioScreen() {
   const [sortKey, setSortKey] = useState<SortKey>('value');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [holdings, setHoldings] = useState(mockPortfolio);
+  const [refreshing, setRefreshing] = useState(false);
 
   const activeTab: PortfolioTab =
     tab === 'transactions' || tab === 'orders' ? tab : 'holdings';
@@ -68,16 +71,16 @@ export default function PortfolioScreen() {
   const { totalValue, totalCost, totalGain, totalGainPct } = useMemo(() => {
     let value = 0;
     let cost = 0;
-    for (const h of mockPortfolio) {
+    for (const h of holdings) {
       value += h.units * h.currentPrice;
       cost += h.units * h.averageCost;
     }
     const gain = value - cost;
     return { totalValue: value, totalCost: cost, totalGain: gain, totalGainPct: (gain / cost) * 100 };
-  }, []);
+  }, [holdings]);
 
   const visibleHoldings = useMemo(() => {
-    let list = mockPortfolio.filter(
+    let list = holdings.filter(
       (h) =>
         h.name.toLowerCase().includes(query.trim().toLowerCase()) ||
         h.symbol.toLowerCase().includes(query.trim().toLowerCase()),
@@ -90,7 +93,17 @@ export default function PortfolioScreen() {
       if (sortKey === 'performance') return dir * (holdingGain(a).gainPct - holdingGain(b).gainPct);
       return dir * (holdingGain(a).value - holdingGain(b).value);
     });
-  }, [query, sortKey, sortDir, filter]);
+  }, [query, sortKey, sortDir, filter, holdings]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const nextHoldings = await api.getPortfolio();
+      setHoldings(nextHoldings);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const cycleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -103,7 +116,18 @@ export default function PortfolioScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent.mint}
+            colors={[colors.accent.mint]}
+          />
+        }
+      >
         <ContentContainer>
           <Text style={styles.title}>Portfolio</Text>
           <Text style={styles.subtitle}>What you own and how it is performing.</Text>
