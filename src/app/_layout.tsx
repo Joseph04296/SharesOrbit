@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { DarkTheme, ThemeProvider } from '@react-navigation/native';
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider as NavigationThemeProvider,
+} from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import {
   Manrope_400Regular,
@@ -17,27 +21,24 @@ import {
 } from '@expo-google-fonts/sora';
 import * as SplashScreen from 'expo-splash-screen';
 
-import { Colors } from '@/constants';
+import { ThemeProvider, useTheme } from '@/theme';
 
 const MIN_SPLASH_MS = 2500;
 const SPLASH_FAILSAFE_MS = 5000;
 
 SplashScreen.preventAutoHideAsync();
 
-const navigationTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: Colors.accent.mint,
-    background: Colors.background.main,
-    card: Colors.background.main,
-    text: Colors.text.primary,
-    border: Colors.border.light,
-    notification: Colors.error.main,
-  },
-};
-
 export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootLayoutContent />
+    </ThemeProvider>
+  );
+}
+
+function RootLayoutContent() {
+  const { scheme, colors } = useTheme();
+
   const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
     Manrope_500Medium,
@@ -67,12 +68,26 @@ export default function RootLayout() {
     return null;
   }
 
+  const baseTheme = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      primary: colors.accent.mint,
+      background: colors.background.main,
+      card: colors.background.nav,
+      text: colors.text.primary,
+      border: colors.border.light,
+      notification: colors.error.main,
+    },
+  };
+
   return (
-    <ThemeProvider value={navigationTheme}>
+    <NavigationThemeProvider value={navigationTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Colors.background.main },
+          contentStyle: { backgroundColor: colors.background.main },
         }}
       >
         <Stack.Screen name="index" />
@@ -84,7 +99,7 @@ export default function RootLayout() {
         <Stack.Screen name="trade" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="+not-found" />
       </Stack>
-      <StatusBar style="light" />
-    </ThemeProvider>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    </NavigationThemeProvider>
   );
 }

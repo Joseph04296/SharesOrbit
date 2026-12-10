@@ -3,15 +3,9 @@ import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight, Briefcase, FileText } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useTheme, useThemeStyles, type ThemeTokens } from '@/theme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-
-const ACTIONS = [
-  { label: 'Buy', icon: ArrowUpRight, href: '/trade?type=buy' as const, tint: Colors.accent.mint },
-  { label: 'Sell', icon: ArrowDownLeft, href: '/trade?type=sell' as const, tint: Colors.text.primary },
-  { label: 'Portfolio', icon: Briefcase, href: '/portfolio' as const, tint: Colors.accent.cyan },
-  { label: 'Statements', icon: FileText, href: '/statements' as const, tint: Colors.text.primary },
-];
 
 function ActionButton({
   label,
@@ -26,6 +20,7 @@ function ActionButton({
   tint: string;
   reduceMotion: boolean;
 }) {
+  const styles = useThemeStyles(createStyles);
   const router = useRouter();
   const [scale] = useState(() => new Animated.Value(1));
 
@@ -56,18 +51,28 @@ function ActionButton({
 }
 
 export function QuickActions() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
+
+  const actions = [
+    { label: 'Buy', icon: ArrowUpRight, href: '/trade?type=buy' as const, tint: colors.accent.mint },
+    { label: 'Sell', icon: ArrowDownLeft, href: '/trade?type=sell' as const, tint: colors.text.primary },
+    { label: 'Portfolio', icon: Briefcase, href: '/portfolio' as const, tint: colors.accent.cyan },
+    { label: 'Statements', icon: FileText, href: '/statements' as const, tint: colors.text.primary },
+  ];
 
   return (
     <Animated.View style={styles.row}>
-      {ACTIONS.map((action) => (
+      {actions.map((action) => (
         <ActionButton key={action.label} {...action} reduceMotion={reduceMotion} />
       ))}
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -81,19 +86,19 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 18,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.sm,
   },
   label: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     fontSize: 12,
     lineHeight: 16,
     letterSpacing: 0.2,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     textAlign: 'center',
   },
-});
+  });

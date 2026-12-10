@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { Animated, Easing } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { Colors } from '@/constants';
+import { useTheme } from '@/theme';
 
 interface MiniSparklineProps {
   values: number[];
@@ -35,6 +35,7 @@ export function MiniSparkline({
   bleed = false,
   showFill = false,
 }: MiniSparklineProps) {
+  const { colors } = useTheme();
   const [progress] = useState(() => new Animated.Value(animate ? 0 : 1));
   const gradientId = useId().replace(/:/g, '');
 
@@ -77,7 +78,7 @@ export function MiniSparkline({
 
   if (!d) return null;
 
-  const stroke = positive ? Colors.success.main : Colors.error.main;
+  const stroke = positive ? colors.success.main : colors.error.main;
   const strokeDashoffset = progress.interpolate({
     inputRange: [0, 1],
     outputRange: [length, 0],

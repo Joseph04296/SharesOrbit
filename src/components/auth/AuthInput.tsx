@@ -1,5 +1,6 @@
 import { StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface AuthInputProps {
   label: string;
@@ -28,7 +29,9 @@ export function AuthInput({
   trailing,
   style,
 }: AuthInputProps) {
-  const borderColor = error ? Colors.error.main : Colors.border.default;
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
+  const borderColor = error ? colors.error.main : colors.border.default;
 
   return (
     <View style={[styles.container, style]}>
@@ -40,7 +43,7 @@ export function AuthInput({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor={Colors.text.muted}
+          placeholderTextColor={colors.text.muted}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           secureTextEntry={secureTextEntry}
@@ -53,13 +56,14 @@ export function AuthInput({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     marginBottom: Spacing.md,
   },
   label: {
-    ...Typography.label,
-    color: Colors.text.primary,
+    ...typography.label,
+    color: colors.text.primary,
     marginBottom: Spacing.sm - 4,
   },
   field: {
@@ -67,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     paddingHorizontal: Spacing.md - 2,
     height: 52,
   },
@@ -79,13 +83,13 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    ...Typography.body,
-    color: Colors.text.primary,
+    ...typography.body,
+    color: colors.text.primary,
     paddingVertical: 0,
   },
   error: {
-    ...Typography.caption,
-    color: Colors.error.main,
+    ...typography.caption,
+    color: colors.error.main,
     marginTop: Spacing.xs,
   },
-});
+  });

@@ -7,11 +7,19 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Button } from '@/components';
 import { BrandMark } from '@/components/auth';
 import { auth } from '@/services';
-import { Colors, Spacing, Typography } from '@/constants';
+import { darkColors, Spacing, createTypography } from '@/constants';
+import { useThemeStyles } from '@/theme';
 
 const heroImage = require('../../assets/images/onboarding.jpg');
 
+/**
+ * Onboarding always uses the dark brand palette: the hero artwork and the
+ * white wordmark are designed for a near-black canvas, so forcing dark here
+ * keeps them legible in both app themes.
+ */
 export default function OnboardingScreen() {
+  const styles = useThemeStyles(createStyles);
+  const colors = darkColors;
   const handleGetStarted = async () => {
     const user = await auth.getCurrentUser();
     router.push(user ? '/home' : '/register');
@@ -22,7 +30,7 @@ export default function OnboardingScreen() {
       <StatusBar style="light" />
       <View style={styles.container}>
         <View style={styles.topBar}>
-          <BrandMark height={32} />
+          <BrandMark height={32} onDark />
         </View>
 
         <ScrollView
@@ -33,7 +41,7 @@ export default function OnboardingScreen() {
           <View style={styles.heroWrap}>
             <View style={styles.heroGlow}>
               <LinearGradient
-                colors={[Colors.accent.mint, Colors.accent.cyan, 'rgba(0, 232, 186, 0.12)']}
+                colors={[colors.accent.mint, colors.accent.cyan, colors.accent.mintSoft]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.heroRing}
@@ -75,10 +83,13 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = () => {
+  const colors = darkColors;
+  const typography = createTypography(colors);
+  return StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.primary[900],
+    backgroundColor: colors.primary[900],
   },
   container: {
     flex: 1,
@@ -106,8 +117,8 @@ const styles = StyleSheet.create({
   heroGlow: {
     padding: 6,
     borderRadius: 38,
-    backgroundColor: Colors.accent.mintSoft,
-    shadowColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mintSoft,
+    shadowColor: colors.accent.mint,
     shadowOpacity: 0.28,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 14 },
@@ -120,20 +131,20 @@ const styles = StyleSheet.create({
   heroFrame: {
     borderRadius: 30,
     overflow: 'hidden',
-    backgroundColor: Colors.primary[900],
+    backgroundColor: colors.primary[900],
   },
   hero: {
     width: '100%',
     aspectRatio: 1,
   },
   headline: {
-    ...Typography.display,
+    ...typography.display,
     fontSize: 32,
     lineHeight: 39,
     textAlign: 'center',
   },
   subheading: {
-    ...Typography.body,
+    ...typography.body,
     textAlign: 'center',
     marginTop: Spacing.md,
     maxWidth: 360,
@@ -154,13 +165,14 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
   loginPrompt: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   loginLink: {
-    ...Typography.link,
+    ...typography.link,
     fontSize: 14,
   },
-});
+  });
+};

@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components';
 import { CompanyLogo } from '@/components/ui';
 import { mockStocks, mockTransactions } from '@/services';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatDate, formatMwk } from '@/utils/format';
 import type { Transaction } from '@/types';
 
@@ -12,6 +13,8 @@ function stockName(symbol: string): string {
 }
 
 function TransactionRow({ transaction }: { transaction: Transaction }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const name = stockName(transaction.symbol);
   const isBuy = transaction.type === 'buy';
 
@@ -28,7 +31,7 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
         <Text style={styles.date}>{formatDate(transaction.date)}</Text>
       </View>
       <View style={styles.right}>
-        <Text style={[styles.total, { color: isBuy ? Colors.text.primary : Colors.success.main }]}>
+        <Text style={[styles.total, { color: isBuy ? colors.text.primary : colors.success.main }]}>
           {isBuy ? '-' : '+'}
           {formatMwk(transaction.units * transaction.price)}
         </Text>
@@ -41,6 +44,7 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
 }
 
 export function TransactionsPanel() {
+  const styles = useThemeStyles(createStyles);
   const sorted = [...mockTransactions].sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
@@ -61,12 +65,13 @@ export function TransactionsPanel() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   sectionTitle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 15,
     lineHeight: 20,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     marginBottom: Spacing.sm,
   },
   card: {
@@ -79,22 +84,22 @@ const styles = StyleSheet.create({
     gap: Spacing.sm + 2,
     paddingVertical: Spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   info: {
     flex: 1,
   },
   type: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   name: {
-    ...Typography.caption,
-    color: Colors.text.secondary,
+    ...typography.caption,
+    color: colors.text.secondary,
     marginTop: 2,
   },
   date: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: 2,
   },
   right: {
@@ -102,14 +107,14 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   total: {
-    ...Typography.price,
+    ...typography.price,
   },
   units: {
-    ...Typography.footnote,
+    ...typography.footnote,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },
-});
+  });

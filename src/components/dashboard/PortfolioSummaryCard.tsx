@@ -3,7 +3,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import { Eye, EyeOff, TrendingUp, TrendingDown } from 'lucide-react-native';
 
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
 import { PortfolioSummary } from '@/types';
 import { DemoBadge } from './DemoBadge';
@@ -17,6 +18,8 @@ function formatCompact(value: number) {
 }
 
 export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const [hidden, setHidden] = useState(false);
   const [displayValue, setDisplayValue] = useState(summary.totalValue);
@@ -61,7 +64,7 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
             hitSlop={8}
             style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
           >
-            {hidden ? <EyeOff size={18} color={Colors.text.secondary} /> : <Eye size={18} color={Colors.text.secondary} />}
+            {hidden ? <EyeOff size={18} color={colors.text.secondary} /> : <Eye size={18} color={colors.text.secondary} />}
           </Pressable>
         </View>
       </View>
@@ -72,8 +75,8 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
 
       <View style={styles.performanceRow}>
         <View style={[styles.performancePill, positive ? styles.pillPositive : styles.pillNegative]}>
-          {positive ? <TrendingUp size={14} color={Colors.success.main} /> : <TrendingDown size={14} color={Colors.error.main} />}
-          <Text style={[styles.performanceText, { color: positive ? Colors.success.main : Colors.error.main }]}>
+          {positive ? <TrendingUp size={14} color={colors.success.main} /> : <TrendingDown size={14} color={colors.error.main} />}
+          <Text style={[styles.performanceText, { color: positive ? colors.success.main : colors.error.main }]}>
             {positive ? '+' : ''}
             {summary.performancePercent.toFixed(1)}%
           </Text>
@@ -84,20 +87,21 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   card: {
     paddingVertical: Spacing.xs,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  sectionLabel: { ...Typography.labelSmall, letterSpacing: 1, color: Colors.text.secondary },
+  sectionLabel: { ...typography.labelSmall, letterSpacing: 1, color: colors.text.secondary },
   iconButton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
-  value: { ...Typography.valueDisplay, fontSize: 40, lineHeight: 48, marginTop: Spacing.md },
+  value: { ...typography.valueDisplay, fontSize: 40, lineHeight: 48, marginTop: Spacing.md },
   performanceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, marginTop: Spacing.sm },
   performancePill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
-  pillPositive: { backgroundColor: Colors.success.light },
-  pillNegative: { backgroundColor: Colors.error.light },
-  performanceText: { ...Typography.change, fontSize: 13, lineHeight: 18 },
-  performanceLabel: { ...Typography.bodySmall, fontSize: 13, lineHeight: 18, color: Colors.text.secondary },
-});
+  pillPositive: { backgroundColor: colors.success.light },
+  pillNegative: { backgroundColor: colors.error.light },
+  performanceText: { ...typography.change, fontSize: 13, lineHeight: 18 },
+  performanceLabel: { ...typography.bodySmall, fontSize: 13, lineHeight: 18, color: colors.text.secondary },
+  });

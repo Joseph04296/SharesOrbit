@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
 import { Search, Star } from 'lucide-react-native';
-import { Colors, Radius, Typography } from '@/constants';
+import { Radius } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Stock } from '@/types';
 import { formatMwk } from '@/utils/format';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
@@ -13,6 +14,8 @@ interface StockRowProps {
 }
 
 export function StockRow({ stock, inWatchlist, onToggleWatch, onPress }: StockRowProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const positive = stock.change >= 0;
 
   return (
@@ -35,13 +38,13 @@ export function StockRow({ stock, inWatchlist, onToggleWatch, onPress }: StockRo
           <View
             style={[
               styles.changePill,
-              { backgroundColor: positive ? Colors.success.light : Colors.error.light },
+              { backgroundColor: positive ? colors.success.light : colors.error.light },
             ]}
           >
             <Text
               style={[
                 styles.changeText,
-                { color: positive ? Colors.success.main : Colors.error.main },
+                { color: positive ? colors.success.main : colors.error.main },
               ]}
             >
               {positive ? '+' : ''}
@@ -58,8 +61,8 @@ export function StockRow({ stock, inWatchlist, onToggleWatch, onPress }: StockRo
       >
         <Star
           size={18}
-          color={inWatchlist ? Colors.warning.main : Colors.border.strong}
-          fill={inWatchlist ? Colors.warning.main : 'transparent'}
+          color={inWatchlist ? colors.warning.main : colors.border.strong}
+          fill={inWatchlist ? colors.warning.main : 'transparent'}
         />
       </Pressable>
     </View>
@@ -73,15 +76,17 @@ export function StockSearchBar({
   value: string;
   onChangeText: (t: string) => void;
 }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <View style={styles.searchWrap}>
-      <Search size={18} color={Colors.text.muted} />
+      <Search size={18} color={colors.text.muted} />
       <TextInput
         style={styles.searchInput}
         value={value}
         onChangeText={onChangeText}
         placeholder="Search listed companies"
-        placeholderTextColor={Colors.text.muted}
+        placeholderTextColor={colors.text.muted}
         accessibilityLabel="Search listed companies"
       />
     </View>
@@ -97,6 +102,7 @@ export function SectorFilterChips({
   active: string;
   onSelect: (sector: string) => void;
 }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.chipsRow}>
       {sectors.map((s) => (
@@ -114,13 +120,14 @@ export function SectorFilterChips({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   main: {
     flex: 1,
@@ -131,13 +138,13 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: Radius.md,
-    backgroundColor: Colors.primary[50],
+    backgroundColor: colors.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
   },
   avatarText: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -147,18 +154,18 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   symbol: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   name: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: 2,
   },
   right: {
     alignItems: 'flex-end',
   },
   price: {
-    ...Typography.price,
+    ...typography.price,
   },
   changePill: {
     borderRadius: Radius.full,
@@ -167,7 +174,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   changeText: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 11,
     lineHeight: 15,
   },
@@ -178,16 +185,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     paddingHorizontal: 12,
     height: 44,
   },
   searchInput: {
     flex: 1,
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -199,22 +206,22 @@ const styles = StyleSheet.create({
   chip: {
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     paddingVertical: 5,
     paddingHorizontal: 12,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
   },
   chipActive: {
-    backgroundColor: Colors.secondary[700],
-    borderColor: Colors.secondary[700],
+    backgroundColor: colors.secondary[700],
+    borderColor: colors.secondary[700],
   },
   chipText: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   chipTextActive: {
-    color: Colors.primary[900],
+    color: colors.accent.onMint,
   },
-});
+  });

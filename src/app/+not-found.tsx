@@ -2,20 +2,22 @@ import { Link, Stack } from 'expo-router';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Screen } from '@/components';
-import { Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useTheme } from '@/theme';
 
 export default function NotFoundScreen() {
+  const { typography } = useTheme();
   return (
     <>
       <Stack.Screen options={{ title: 'Page not found' }} />
       <Screen>
-        <Text style={Typography.h2}>This screen doesn&apos;t exist.</Text>
+        <Text style={typography.h2}>This screen doesn&apos;t exist.</Text>
         <Link href="/" asChild>
           <Pressable
             accessibilityRole="button"
             style={({ pressed }) => [styles.link, pressed && styles.pressed]}
           >
-            <Text style={[Typography.link, styles.linkText]}>Go to welcome screen</Text>
+            <Text style={[typography.link, styles.linkText]}>Go to welcome screen</Text>
           </Pressable>
         </Link>
       </Screen>

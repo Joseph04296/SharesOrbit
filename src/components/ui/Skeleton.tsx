@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Animated, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
-import { Colors, Radius } from '@/constants';
+import { Radius } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -11,6 +12,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 14, radius = Radius.sm, style }: SkeletonProps) {
+  const styles = useThemeStyles(createStyles);
   const [opacity] = useState(() => new Animated.Value(0.45));
 
   useEffect(() => {
@@ -43,8 +45,9 @@ export function Skeleton({ width = '100%', height = 14, radius = Radius.sm, styl
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: ThemeTokens) =>
+  StyleSheet.create({
   base: {
-    backgroundColor: Colors.border.light,
+    backgroundColor: colors.border.light,
   },
-});
+  });

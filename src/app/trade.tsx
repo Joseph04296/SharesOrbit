@@ -31,7 +31,8 @@ import { Button, Card, CompanyLogo, ContentContainer, OrderStatusBadge } from '@
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { api, mockPortfolio, mockPortfolioSummary, mockStocks } from '@/services';
 import type { Order, Stock } from '@/types';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk, formatOrderRef } from '@/utils/format';
 
 type OrderType = 'buy' | 'sell';
@@ -70,6 +71,8 @@ function TradeFlow({
   initialType: OrderType;
   initialSymbol?: string;
 }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
@@ -113,9 +116,9 @@ function TradeFlow({
   const valueLabel = orderType === 'sell' ? 'Estimated proceeds' : 'Estimated total';
   const availableBalance = mockPortfolioSummary.availableBalance;
   const positive = effectiveStock.change >= 0;
-  const accent = orderType === 'buy' ? Colors.accent.mint : Colors.accent.cyan;
-  const accentSoft = orderType === 'buy' ? Colors.accent.mintSoft : Colors.accent.cyanSoft;
-  const accentBorder = orderType === 'buy' ? Colors.accent.mintBorder : 'rgba(117, 247, 255, 0.30)';
+  const accent = orderType === 'buy' ? colors.accent.mint : colors.accent.cyan;
+  const accentSoft = orderType === 'buy' ? colors.accent.mintSoft : colors.accent.cyanSoft;
+  const accentBorder = orderType === 'buy' ? colors.accent.mintBorder : colors.accent.cyanBorder;
   const showPicker = pickerOpen;
   const noSellableHoldings = orderType === 'sell' && heldStocks.length === 0;
 
@@ -234,7 +237,7 @@ function TradeFlow({
                 accessibilityLabel="Back"
                 style={({ pressed }) => [styles.backRow, pressed && styles.pressed]}
               >
-                <ChevronLeft size={20} color={Colors.text.primary} />
+                <ChevronLeft size={20} color={colors.text.primary} />
                 <Text style={styles.backText}>{step === 'confirmation' ? 'New instruction' : 'Edit instruction'}</Text>
               </Pressable>
             ) : (
@@ -247,7 +250,7 @@ function TradeFlow({
                 accessibilityLabel="Close trade"
                 style={({ pressed }) => [styles.backRow, pressed && styles.pressed]}
               >
-                <ChevronLeft size={20} color={Colors.text.primary} />
+                <ChevronLeft size={20} color={colors.text.primary} />
                 <Text style={styles.backText}>Back</Text>
               </Pressable>
             )}
@@ -274,7 +277,7 @@ function TradeFlow({
               <Card style={styles.confirmCard}>
                 <View style={styles.successHalo}>
                   <LinearGradient
-                    colors={[Colors.accent.mintSoft, 'rgba(0, 232, 186, 0)']}
+                    colors={[colors.accent.mintSoft, 'transparent']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={StyleSheet.absoluteFill}
@@ -310,7 +313,7 @@ function TradeFlow({
                     <Text style={styles.totalLabel}>
                       {submittedOrder.type === 'sell' ? 'Estimated proceeds' : 'Estimated total'}
                     </Text>
-                    <Text style={[styles.totalValue, { color: Colors.accent.mint }]}>
+                    <Text style={[styles.totalValue, { color: colors.accent.mint }]}>
                       {formatMwk(submittedOrder.units * submittedOrder.price)}
                     </Text>
                   </View>
@@ -390,8 +393,8 @@ function TradeFlow({
                 <View style={styles.segment}>
                   {(['buy', 'sell'] as const).map((type) => {
                     const active = orderType === type;
-                    const typeAccent = type === 'buy' ? Colors.accent.mint : Colors.accent.cyan;
-                    const typeSoft = type === 'buy' ? Colors.accent.mintSoft : Colors.accent.cyanSoft;
+                    const typeAccent = type === 'buy' ? colors.accent.mint : colors.accent.cyan;
+                    const typeSoft = type === 'buy' ? colors.accent.mintSoft : colors.accent.cyanSoft;
                     const Icon = type === 'buy' ? ArrowUpRight : ArrowDownLeft;
                     return (
                       <Pressable
@@ -406,7 +409,7 @@ function TradeFlow({
                           pressed && styles.pressed,
                         ]}
                       >
-                        <Icon size={17} color={active ? typeAccent : Colors.text.muted} />
+                        <Icon size={17} color={active ? typeAccent : colors.text.muted} />
                         <Text style={[styles.segmentText, active && { color: typeAccent }]}>
                           {type === 'buy' ? 'Buy' : 'Sell'}
                         </Text>
@@ -418,7 +421,7 @@ function TradeFlow({
                 {noSellableHoldings ? (
                   <Card style={styles.emptyCard}>
                     <View style={styles.emptyIcon}>
-                      <Inbox size={24} color={Colors.accent.cyan} />
+                      <Inbox size={24} color={colors.accent.cyan} />
                     </View>
                     <Text style={styles.emptyTitle}>Nothing to sell yet</Text>
                     <Text style={styles.emptyBody}>
@@ -443,7 +446,7 @@ function TradeFlow({
                         <Text style={styles.changeButtonText}>{showPicker ? 'Close' : 'Change'}</Text>
                         <ChevronDown
                           size={14}
-                          color={Colors.text.secondary}
+                          color={colors.text.secondary}
                           style={showPicker ? styles.chevronOpen : undefined}
                         />
                       </Pressable>
@@ -455,13 +458,13 @@ function TradeFlow({
                     <View
                       style={[
                         styles.changePill,
-                        { backgroundColor: positive ? Colors.success.light : Colors.error.light },
+                        { backgroundColor: positive ? colors.success.light : colors.error.light },
                       ]}
                     >
                       <Text
                         style={[
                           styles.changePillText,
-                          { color: positive ? Colors.success.main : Colors.error.main },
+                          { color: positive ? colors.success.main : colors.error.main },
                         ]}
                       >
                         {positive ? '▲' : '▼'} {Math.abs(effectiveStock.changePercent).toFixed(2)}% today
@@ -500,13 +503,13 @@ function TradeFlow({
                     </View>
 
                     <View style={styles.searchWrap}>
-                          <Search size={17} color={Colors.text.muted} />
+                          <Search size={17} color={colors.text.muted} />
                           <TextInput
                             style={styles.searchInput}
                             value={search}
                             onChangeText={setSearch}
                             placeholder={orderType === 'buy' ? 'Search companies or tickers' : 'Search holdings'}
-                            placeholderTextColor={Colors.text.muted}
+                            placeholderTextColor={colors.text.muted}
                             autoCapitalize="characters"
                             accessibilityLabel="Search investments"
                           />
@@ -517,7 +520,7 @@ function TradeFlow({
                               accessibilityLabel="Clear search"
                               hitSlop={8}
                             >
-                              <X size={16} color={Colors.text.muted} />
+                              <X size={16} color={colors.text.muted} />
                             </Pressable>
                           ) : null}
                         </View>
@@ -555,7 +558,7 @@ function TradeFlow({
                                   <Text
                                     style={[
                                       styles.stockChange,
-                                      { color: itemPositive ? Colors.success.main : Colors.error.main },
+                                      { color: itemPositive ? colors.success.main : colors.error.main },
                                     ]}
                                   >
                                     {itemPositive ? '+' : ''}{item.changePercent.toFixed(2)}%
@@ -590,7 +593,7 @@ function TradeFlow({
                       accessibilityLabel="Decrease shares"
                       style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
                     >
-                      <Minus size={18} color={Colors.text.primary} />
+                      <Minus size={18} color={colors.text.primary} />
                     </Pressable>
                     <View style={styles.qtyField}>
                       <TextInput
@@ -599,7 +602,7 @@ function TradeFlow({
                         onChangeText={(value) => { setUnits(value.replace(/[^0-9]/g, '')); setError(null); }}
                         keyboardType="number-pad"
                         placeholder="0"
-                        placeholderTextColor={Colors.text.muted}
+                        placeholderTextColor={colors.text.muted}
                         accessibilityLabel="Number of shares"
                       />
                       <Text style={styles.qtySuffix}>shares</Text>
@@ -610,7 +613,7 @@ function TradeFlow({
                       accessibilityLabel="Increase shares"
                       style={({ pressed }) => [styles.qtyBtn, pressed && styles.pressed]}
                     >
-                      <Plus size={18} color={Colors.text.primary} />
+                      <Plus size={18} color={colors.text.primary} />
                     </Pressable>
                   </View>
 
@@ -650,14 +653,14 @@ function TradeFlow({
                       onChangeText={(value) => { setPriceText(value); setError(null); }}
                       keyboardType="decimal-pad"
                       placeholder="0"
-                      placeholderTextColor={Colors.text.muted}
+                      placeholderTextColor={colors.text.muted}
                       accessibilityLabel="Price per share"
                     />
                   </View>
 
                   <View style={[styles.estimatePanel, { borderColor: accentBorder }]}>
                     <LinearGradient
-                      colors={[accentSoft, 'rgba(8, 9, 10, 0)']}
+                      colors={[accentSoft, 'transparent']}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFill}
@@ -744,6 +747,8 @@ function StepTransition({
 }
 
 function SuccessMark({ reduceMotion }: { reduceMotion: boolean }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const [scale] = useState(() => new Animated.Value(reduceMotion ? 1 : 0.6));
 
   useEffect(() => {
@@ -762,12 +767,13 @@ function SuccessMark({ reduceMotion }: { reduceMotion: boolean }) {
 
   return (
     <Animated.View style={[styles.successIcon, { transform: [{ scale }] }]}>
-      <CheckCircle2 size={32} color={Colors.accent.mint} />
+      <CheckCircle2 size={32} color={colors.accent.mint} />
     </Animated.View>
   );
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.summaryRow}>
       <Text style={styles.summaryLabel}>{label}</Text>
@@ -776,27 +782,28 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Colors.background.main },
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background.main },
   flex: { flex: 1 },
   scroll: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: Spacing.xxl },
   backRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: Spacing.sm, alignSelf: 'flex-start' },
-  backText: { ...Typography.label, fontSize: 14, lineHeight: 20 },
+  backText: { ...typography.label, fontSize: 14, lineHeight: 20 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
   eyebrowDot: { width: 6, height: 6, borderRadius: 3 },
-  eyebrow: { ...Typography.labelSmall, fontSize: 11, lineHeight: 14, letterSpacing: 1.4 },
-  stepLabel: { marginLeft: 'auto', ...Typography.labelSmall, letterSpacing: 0.4, color: Colors.text.muted },
-  title: { ...Typography.screenTitle, fontSize: 30, lineHeight: 36 },
-  subtitle: { ...Typography.body, fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: Spacing.lg },
+  eyebrow: { ...typography.labelSmall, fontSize: 11, lineHeight: 14, letterSpacing: 1.4 },
+  stepLabel: { marginLeft: 'auto', ...typography.labelSmall, letterSpacing: 0.4, color: colors.text.muted },
+  title: { ...typography.screenTitle, fontSize: 30, lineHeight: 36 },
+  subtitle: { ...typography.body, fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: Spacing.lg },
 
   segment: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
     borderRadius: Radius.full,
     padding: 4,
     marginBottom: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
   },
   segmentItem: {
     flex: 1,
@@ -807,13 +814,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
-  segmentText: { ...Typography.button, color: Colors.text.secondary },
+  segmentText: { ...typography.button, color: colors.text.secondary },
 
   assetCard: { padding: Spacing.lg, marginBottom: Spacing.md },
   assetHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },
   assetInfo: { flex: 1 },
-  assetSymbol: { ...Typography.valueMedium, fontSize: 19, lineHeight: 25 },
-  assetName: { ...Typography.bodySmall, marginTop: 2 },
+  assetSymbol: { ...typography.valueMedium, fontSize: 19, lineHeight: 25 },
+  assetName: { ...typography.bodySmall, marginTop: 2 },
   changeButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -822,41 +829,41 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.surface.muted,
+    borderColor: colors.border.default,
+    backgroundColor: colors.surface.muted,
   },
-  changeButtonText: { ...Typography.label, fontSize: 12, lineHeight: 16 },
+  changeButtonText: { ...typography.label, fontSize: 12, lineHeight: 16 },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   assetQuote: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.md },
-  assetPrice: { ...Typography.valueLarge },
+  assetPrice: { ...typography.valueLarge },
   changePill: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
-  changePillText: { ...Typography.change, fontSize: 12, lineHeight: 16 },
+  changePillText: { ...typography.change, fontSize: 12, lineHeight: 16 },
   assetMetaRow: {
     flexDirection: 'row',
     gap: Spacing.md,
     marginTop: Spacing.md,
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   assetMeta: { flex: 1 },
-  assetMetaLabel: { ...Typography.labelSmall, letterSpacing: 0.8, color: Colors.text.muted },
-  assetMetaValue: { ...Typography.valueSmall, fontSize: 14, marginTop: 4 },
+  assetMetaLabel: { ...typography.labelSmall, letterSpacing: 0.8, color: colors.text.muted },
+  assetMetaValue: { ...typography.valueSmall, fontSize: 14, marginTop: 4 },
 
   card: { padding: Spacing.lg, marginBottom: Spacing.md },
   cardHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.sm },
-  cardTitle: { ...Typography.sectionTitle, fontSize: 16, lineHeight: 22 },
-  cardMeta: { ...Typography.labelSmall, color: Colors.text.muted, letterSpacing: 0.3 },
+  cardTitle: { ...typography.sectionTitle, fontSize: 16, lineHeight: 22 },
+  cardMeta: { ...typography.labelSmall, color: colors.text.muted, letterSpacing: 0.3 },
   countPill: {
     minWidth: 26,
     height: 22,
     paddingHorizontal: 8,
     borderRadius: 11,
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  countText: { ...Typography.labelSmall, color: Colors.text.secondary },
+  countText: { ...typography.labelSmall, color: colors.text.secondary },
 
   searchWrap: {
     flexDirection: 'row',
@@ -865,12 +872,12 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.background.light,
+    borderColor: colors.border.default,
+    backgroundColor: colors.background.light,
     paddingHorizontal: Spacing.sm + 4,
     marginBottom: Spacing.xs,
   },
-  searchInput: { flex: 1, ...Typography.body, fontSize: 14, lineHeight: 20, paddingVertical: 0 },
+  searchInput: { flex: 1, ...typography.body, fontSize: 14, lineHeight: 20, paddingVertical: 0 },
 
   stockRow: {
     flexDirection: 'row',
@@ -883,19 +890,19 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     marginTop: 2,
   },
-  stockRowActive: { backgroundColor: Colors.accent.mintSoft, borderColor: Colors.accent.mintBorder },
+  stockRowActive: { backgroundColor: colors.accent.mintSoft, borderColor: colors.accent.mintBorder },
   stockInfo: { flex: 1 },
-  stockSymbol: { ...Typography.valueSmall },
-  stockName: { ...Typography.caption, marginTop: 2 },
-  holdingMeta: { ...Typography.labelSmall, color: Colors.accent.mint, marginTop: 3 },
+  stockSymbol: { ...typography.valueSmall },
+  stockName: { ...typography.caption, marginTop: 2 },
+  holdingMeta: { ...typography.labelSmall, color: colors.accent.mint, marginTop: 3 },
   stockRight: { alignItems: 'flex-end' },
-  stockPrice: { ...Typography.price },
-  stockChange: { ...Typography.change, fontSize: 11, lineHeight: 15, marginTop: 2 },
+  stockPrice: { ...typography.price },
+  stockChange: { ...typography.change, fontSize: 11, lineHeight: 15, marginTop: 2 },
 
   fieldHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: Spacing.sm },
-  fieldLabel: { ...Typography.label, fontSize: 13, lineHeight: 18, color: Colors.text.secondary, marginBottom: Spacing.xs },
+  fieldLabel: { ...typography.label, fontSize: 13, lineHeight: 18, color: colors.text.secondary, marginBottom: Spacing.xs },
   fieldLabelSpaced: { marginTop: 0 },
-  fieldHint: { ...Typography.labelSmall, color: Colors.accent.mint },
+  fieldHint: { ...typography.labelSmall, color: colors.accent.mint },
 
   qtyRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   qtyBtn: {
@@ -903,8 +910,8 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.surface.muted,
+    borderColor: colors.border.default,
+    backgroundColor: colors.surface.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -913,14 +920,14 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.background.light,
+    borderColor: colors.border.default,
+    backgroundColor: colors.background.light,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
   },
-  qtyInput: { flex: 1, ...Typography.valueMedium, fontSize: 22, lineHeight: 28, textAlign: 'center', paddingVertical: 0 },
-  qtySuffix: { ...Typography.caption, marginLeft: 4 },
+  qtyInput: { flex: 1, ...typography.valueMedium, fontSize: 22, lineHeight: 28, textAlign: 'center', paddingVertical: 0 },
+  qtySuffix: { ...typography.caption, marginLeft: 4 },
 
   quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm - 2, marginTop: Spacing.sm },
   quickChip: {
@@ -928,31 +935,31 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.surface.muted,
+    borderColor: colors.border.default,
+    backgroundColor: colors.surface.muted,
   },
-  quickChipActive: { borderColor: Colors.accent.mintBorder, backgroundColor: Colors.accent.mintSoft },
-  quickChipText: { ...Typography.label, fontSize: 12, lineHeight: 16, color: Colors.text.secondary },
-  quickChipTextActive: { color: Colors.accent.mint },
+  quickChipActive: { borderColor: colors.accent.mintBorder, backgroundColor: colors.accent.mintSoft },
+  quickChipText: { ...typography.label, fontSize: 12, lineHeight: 16, color: colors.text.secondary },
+  quickChipTextActive: { color: colors.accent.mint },
 
   priceField: {
     height: 54,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
-    backgroundColor: Colors.background.light,
+    borderColor: colors.border.default,
+    backgroundColor: colors.background.light,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: Spacing.md,
   },
-  pricePrefix: { ...Typography.label, color: Colors.text.muted, marginRight: Spacing.sm },
-  priceInput: { flex: 1, ...Typography.valueSmall, fontSize: 17, lineHeight: 22, paddingVertical: 0 },
+  pricePrefix: { ...typography.label, color: colors.text.muted, marginRight: Spacing.sm },
+  priceInput: { flex: 1, ...typography.valueSmall, fontSize: 17, lineHeight: 22, paddingVertical: 0 },
 
   estimatePanel: {
     marginTop: Spacing.lg,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
     padding: Spacing.md,
     overflow: 'hidden',
     flexDirection: 'row',
@@ -960,39 +967,39 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.sm,
   },
-  estimateLabel: { ...Typography.labelSmall, letterSpacing: 0.6, color: Colors.text.secondary },
-  estimateValue: { ...Typography.valueLarge, fontSize: 26, lineHeight: 32, marginTop: 4 },
+  estimateLabel: { ...typography.labelSmall, letterSpacing: 0.6, color: colors.text.secondary },
+  estimateValue: { ...typography.valueLarge, fontSize: 26, lineHeight: 32, marginTop: 4 },
   estimateBadge: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
-  estimateBadgeText: { ...Typography.labelSmall, fontSize: 11 },
+  estimateBadgeText: { ...typography.labelSmall, fontSize: 11 },
 
   powerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm },
-  powerLabel: { ...Typography.bodySmall },
-  powerValue: { ...Typography.label, color: Colors.text.secondary },
-  notice: { ...Typography.caption, marginTop: Spacing.md, marginBottom: Spacing.md },
-  error: { ...Typography.bodySmall, color: Colors.error.main, marginBottom: Spacing.md },
+  powerLabel: { ...typography.bodySmall },
+  powerValue: { ...typography.label, color: colors.text.secondary },
+  notice: { ...typography.caption, marginTop: Spacing.md, marginBottom: Spacing.md },
+  error: { ...typography.bodySmall, color: colors.error.main, marginBottom: Spacing.md },
   actions: { gap: Spacing.sm },
   emptyCard: { padding: Spacing.xl, marginBottom: Spacing.md, alignItems: 'center' },
   emptyIcon: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: Colors.accent.cyanSoft,
+    backgroundColor: colors.accent.cyanSoft,
     borderWidth: 1,
-    borderColor: 'rgba(117, 247, 255, 0.30)',
+    borderColor: colors.accent.cyanBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.sm,
   },
-  emptyTitle: { ...Typography.sectionTitle, fontSize: 17, lineHeight: 23, textAlign: 'center' },
-  emptyBody: { ...Typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 4 },
+  emptyTitle: { ...typography.sectionTitle, fontSize: 17, lineHeight: 23, textAlign: 'center' },
+  emptyBody: { ...typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 4 },
   pressed: { opacity: 0.72 },
-  emptyText: { ...Typography.body, fontSize: 14, lineHeight: 20 },
+  emptyText: { ...typography.body, fontSize: 14, lineHeight: 20 },
 
   reviewCard: { padding: Spacing.lg, marginBottom: Spacing.md },
   reviewTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.md },
   reviewBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, borderWidth: 1 },
-  reviewBadgeText: { ...Typography.labelSmall, letterSpacing: 1 },
-  reviewStep: { ...Typography.labelSmall, letterSpacing: 0.6, color: Colors.text.muted },
+  reviewBadgeText: { ...typography.labelSmall, letterSpacing: 1 },
+  reviewStep: { ...typography.labelSmall, letterSpacing: 0.6, color: colors.text.muted },
   reviewHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1000,20 +1007,20 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border.light,
+    borderBottomColor: colors.border.light,
   },
   reviewHeaderInfo: { flex: 1 },
-  reviewSymbol: { ...Typography.valueMedium, fontSize: 20, lineHeight: 26 },
-  reviewName: { ...Typography.bodySmall, marginTop: 2 },
-  reviewPrice: { ...Typography.price, fontSize: 15, lineHeight: 20 },
+  reviewSymbol: { ...typography.valueMedium, fontSize: 20, lineHeight: 26 },
+  reviewName: { ...typography.bodySmall, marginTop: 2 },
+  reviewPrice: { ...typography.price, fontSize: 15, lineHeight: 20 },
   summaryBlock: { gap: Spacing.sm },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md, paddingVertical: 4 },
-  summaryLabel: { ...Typography.body, fontSize: 14, lineHeight: 20 },
-  summaryValue: { ...Typography.price, fontSize: 14, lineHeight: 20, textAlign: 'right', flexShrink: 1 },
-  receiptDivider: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: Colors.border.light, marginVertical: Spacing.md },
+  summaryLabel: { ...typography.body, fontSize: 14, lineHeight: 20 },
+  summaryValue: { ...typography.price, fontSize: 14, lineHeight: 20, textAlign: 'right', flexShrink: 1 },
+  receiptDivider: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.border.light, marginVertical: Spacing.md },
   totalRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
-  totalLabel: { ...Typography.label, color: Colors.text.secondary },
-  totalValue: { ...Typography.valueLarge },
+  totalLabel: { ...typography.label, color: colors.text.secondary },
+  totalValue: { ...typography.valueLarge },
 
   confirmCard: { padding: Spacing.lg, marginBottom: Spacing.md, alignItems: 'center' },
   successHalo: {
@@ -1023,29 +1030,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.sm,
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
     borderWidth: 1,
-    borderColor: Colors.accent.mintBorder,
+    borderColor: colors.accent.mintBorder,
     overflow: 'hidden',
   },
-  successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: Colors.accent.mintSoft, alignItems: 'center', justifyContent: 'center' },
-  confirmTitle: { ...Typography.h2, textAlign: 'center' },
-  confirmBody: { ...Typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: Spacing.sm },
+  successIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.accent.mintSoft, alignItems: 'center', justifyContent: 'center' },
+  confirmTitle: { ...typography.h2, textAlign: 'center' },
+  confirmBody: { ...typography.body, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: Spacing.sm },
   refPill: {
     marginTop: Spacing.md,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.light,
-    backgroundColor: Colors.surface.muted,
+    borderColor: colors.border.light,
+    backgroundColor: colors.surface.muted,
     alignItems: 'center',
     minWidth: 200,
   },
-  refLabel: { ...Typography.labelSmall, letterSpacing: 1, color: Colors.text.muted },
-  refValue: { ...Typography.valueSmall, marginTop: 2 },
+  refLabel: { ...typography.labelSmall, letterSpacing: 1, color: colors.text.muted },
+  refValue: { ...typography.valueSmall, marginTop: 2 },
   receipt: { width: '100%', marginTop: Spacing.md },
   confirmActions: { width: '100%', gap: Spacing.sm, marginTop: Spacing.lg },
   linkAction: { alignItems: 'center', paddingVertical: Spacing.sm },
-  linkActionText: { ...Typography.link, fontSize: 14 },
-});
+  linkActionText: { ...typography.link, fontSize: 14 },
+  });

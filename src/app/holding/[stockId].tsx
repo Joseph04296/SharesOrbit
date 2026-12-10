@@ -16,11 +16,14 @@ import {
   mockInstrumentInfo,
 } from '@/services/mockData';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk, formatSignedMwk, formatDate } from '@/utils/format';
 import { PortfolioPeriod } from '@/types';
 
 export default function HoldingDetailsScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
   const [period, setPeriod] = useState<PortfolioPeriod>('1Y');
@@ -66,7 +69,7 @@ export default function HoldingDetailsScreen() {
           accessibilityLabel="Go back"
           style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
         >
-          <ChevronLeft size={24} color={Colors.text.primary} />
+          <ChevronLeft size={24} color={colors.text.primary} />
         </Pressable>
 
         <View style={styles.header}>
@@ -84,7 +87,7 @@ export default function HoldingDetailsScreen() {
           <Text
             style={[
               styles.gain,
-              { color: gain >= 0 ? Colors.success.main : Colors.error.main },
+              { color: gain >= 0 ? colors.success.main : colors.error.main },
             ]}
           >
             {gain >= 0 ? '+' : ''}
@@ -118,7 +121,7 @@ export default function HoldingDetailsScreen() {
             accessibilityLabel="Buy instruction"
             style={({ pressed }) => [styles.actionButton, styles.buyButton, pressed && { opacity: 0.85 }]}
           >
-            <ArrowUpRight size={18} color={Colors.primary[900]} />
+            <ArrowUpRight size={18} color={colors.primary[900]} />
             <Text style={[styles.actionText, styles.buyActionText]}>Buy Instruction</Text>
           </Pressable>
           <Pressable
@@ -127,7 +130,7 @@ export default function HoldingDetailsScreen() {
             accessibilityLabel="Sell instruction"
             style={({ pressed }) => [styles.actionButton, styles.sellButton, pressed && { opacity: 0.85 }]}
           >
-            <ArrowDownLeft size={18} color={Colors.text.inverse} />
+            <ArrowDownLeft size={18} color={colors.text.inverse} />
             <Text style={styles.actionText}>Sell Instruction</Text>
           </Pressable>
         </View>
@@ -142,13 +145,13 @@ export default function HoldingDetailsScreen() {
                 <View
                   style={[
                     styles.txIcon,
-                    { backgroundColor: t.type === 'purchase' ? Colors.primary[50] : Colors.success.light },
+                    { backgroundColor: t.type === 'purchase' ? colors.primary[50] : colors.success.light },
                   ]}
                 >
                   {t.type === 'purchase' ? (
-                    <ArrowUpRight size={15} color={Colors.text.primary} />
+                    <ArrowUpRight size={15} color={colors.text.primary} />
                   ) : (
-                    <ArrowDownLeft size={15} color={Colors.success.main} />
+                    <ArrowDownLeft size={15} color={colors.success.main} />
                   )}
                 </View>
                 <View style={styles.txInfo}>
@@ -172,14 +175,14 @@ export default function HoldingDetailsScreen() {
           ) : (
             dividends.map((d) => (
               <View key={d.id} style={styles.listRow}>
-                <View style={[styles.txIcon, { backgroundColor: Colors.success.light }]}>
-                  <Coins size={15} color={Colors.success.main} />
+                <View style={[styles.txIcon, { backgroundColor: colors.success.light }]}>
+                  <Coins size={15} color={colors.success.main} />
                 </View>
                 <View style={styles.txInfo}>
                   <Text style={styles.txTitle}>Dividend · {formatMwk(d.perShare)}/share</Text>
                   <Text style={styles.txDate}>{formatDate(d.date)}</Text>
                 </View>
-                <Text style={[styles.txAmount, { color: Colors.success.main }]}>
+                <Text style={[styles.txAmount, { color: colors.success.main }]}>
                   {formatSignedMwk(d.amount)}
                 </Text>
               </View>
@@ -196,10 +199,11 @@ export default function HoldingDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -213,7 +217,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -226,22 +230,22 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    ...Typography.label,
-    color: Colors.secondary[700],
+    ...typography.label,
+    color: colors.secondary[700],
   },
   headerInfo: {
     flex: 1,
   },
   company: {
-    ...Typography.h3,
+    ...typography.h3,
   },
   ticker: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 2,
@@ -250,17 +254,17 @@ const styles = StyleSheet.create({
     padding: Spacing.lg - 4,
   },
   valueLabel: {
-    ...Typography.label,
-    color: Colors.text.secondary,
+    ...typography.label,
+    color: colors.text.secondary,
   },
   value: {
-    ...Typography.valueLarge,
+    ...typography.valueLarge,
     fontSize: 28,
     lineHeight: 36,
     marginTop: 4,
   },
   gain: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
     marginTop: 4,
@@ -272,7 +276,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
   },
   sampleNote: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: Spacing.sm,
   },
   actionRow: {
@@ -289,21 +293,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   buyButton: {
-    backgroundColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mint,
   },
   sellButton: {
-    backgroundColor: Colors.primary[600],
+    backgroundColor: colors.primary[600],
   },
   actionText: {
-    ...Typography.button,
+    ...typography.button,
     fontSize: 14,
-    color: Colors.text.inverse,
+    color: colors.text.inverse,
   },
   buyActionText: {
-    color: Colors.primary[900],
+    color: colors.primary[900],
   },
   sectionTitle: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
     fontSize: 17,
     lineHeight: 24,
     marginTop: Spacing.xs,
@@ -316,7 +320,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   txIcon: {
     width: 30,
@@ -330,21 +334,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   txTitle: {
-    ...Typography.label,
-    color: Colors.text.primary,
+    ...typography.label,
+    color: colors.text.primary,
   },
   txDate: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: 2,
   },
   txAmount: {
-    ...Typography.price,
+    ...typography.price,
     fontSize: 13,
     lineHeight: 18,
   },
   emptyList: {
-    ...Typography.bodySmall,
-    color: Colors.text.muted,
+    ...typography.bodySmall,
+    color: colors.text.muted,
     paddingVertical: Spacing.md,
     textAlign: 'center',
   },
@@ -355,18 +359,18 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   missingTitle: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
     fontSize: 16,
     lineHeight: 22,
   },
   backLink: {
-    ...Typography.link,
+    ...typography.link,
     fontSize: 14,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },
-});
+  });

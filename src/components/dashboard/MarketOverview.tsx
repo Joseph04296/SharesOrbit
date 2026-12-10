@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { MarketIndex, Stock } from '@/types';
 import { formatMwk } from '@/utils/format';
 
@@ -12,6 +13,8 @@ interface MarketOverviewProps {
 }
 
 export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const indexPositive = index.change >= 0;
 
@@ -29,7 +32,7 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
           <Text
             style={[
               styles.indexChange,
-              { color: indexPositive ? Colors.success.main : Colors.error.main },
+              { color: indexPositive ? colors.success.main : colors.error.main },
             ]}
           >
             {indexPositive ? '▲' : '▼'} {Math.abs(index.change).toFixed(2)} (
@@ -68,7 +71,7 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
                 <Text
                   style={[
                     styles.stockChange,
-                    { color: positive ? Colors.success.main : Colors.error.main },
+                    { color: positive ? colors.success.main : colors.error.main },
                   ]}
                 >
                   {positive ? '+' : ''}
@@ -83,7 +86,8 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     gap: Spacing.md,
   },
@@ -96,7 +100,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   indexTitle: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
   },
   indexRow: {
     flexDirection: 'row',
@@ -104,23 +108,23 @@ const styles = StyleSheet.create({
     gap: Spacing.sm + 2,
   },
   indexValue: {
-    ...Typography.valueLarge,
+    ...typography.valueLarge,
     fontSize: 24,
     lineHeight: 30,
   },
   indexChange: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
   },
   sampleNote: {
-    ...Typography.footnote,
+    ...typography.footnote,
   },
   watchCard: {
     paddingTop: Spacing.md,
   },
   watchTitle: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
     marginBottom: Spacing.xs,
   },
   stockRow: {
@@ -129,28 +133,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   stockInfo: {
     flex: 1,
     marginRight: Spacing.md,
   },
   stockSymbol: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   stockName: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: 2,
   },
   stockPriceCol: {
     alignItems: 'flex-end',
   },
   stockPrice: {
-    ...Typography.price,
+    ...typography.price,
   },
   stockChange: {
-    ...Typography.change,
+    ...typography.change,
     marginTop: 2,
   },
-});
+  });

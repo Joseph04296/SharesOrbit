@@ -13,9 +13,12 @@ import {
 import type { SocialProvider } from '@/components/auth';
 import { Button } from '@/components';
 import { auth, isValidEmail } from '@/services';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 export default function LoginScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -94,7 +97,7 @@ export default function LoginScreen() {
           keyboardType="email-address"
           autoCapitalize="none"
           error={emailError}
-          leading={<Mail size={20} color={Colors.text.muted} />}
+          leading={<Mail size={20} color={colors.text.muted} />}
         />
 
         <AuthPasswordInput
@@ -132,19 +135,20 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   scroll: {
     paddingBottom: Spacing.xl,
   },
   errorBanner: {
-    backgroundColor: Colors.error.light,
+    backgroundColor: colors.error.light,
     borderRadius: 12,
     padding: Spacing.md - 2,
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    ...Typography.bodySmall,
-    color: Colors.error.dark,
+    ...typography.bodySmall,
+    color: colors.error.dark,
   },
   row: {
     flexDirection: 'row',
@@ -153,9 +157,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   forgotLink: {
-    ...Typography.link,
+    ...typography.link,
     fontSize: 13,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
   submit: {
     marginTop: Spacing.sm,
@@ -166,11 +170,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   footerText: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 14,
     lineHeight: 20,
   },
   footerLink: {
-    ...Typography.link,
+    ...typography.link,
   },
-});
+  });

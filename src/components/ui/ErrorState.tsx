@@ -1,7 +1,8 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { AlertCircle } from 'lucide-react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -19,10 +20,12 @@ export function ErrorState({
   retryLabel = 'Try again',
   style,
 }: ErrorStateProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconWrap}>
-        <AlertCircle size={22} color={Colors.error.main} />
+        <AlertCircle size={22} color={colors.error.main} />
       </View>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
@@ -38,32 +41,33 @@ export function ErrorState({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     alignItems: 'center',
     paddingVertical: Spacing.xl,
     paddingHorizontal: Spacing.lg,
     gap: Spacing.sm - 2,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
   },
   iconWrap: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.error.light,
+    backgroundColor: colors.error.light,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
   title: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
     textAlign: 'center',
   },
   message: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     textAlign: 'center',
     maxWidth: 320,
   },
@@ -72,4 +76,4 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: Spacing.lg,
   },
-});
+  });

@@ -2,7 +2,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight, FileText } from 'lucide-react-native';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Activity } from '@/types';
 import { formatSignedMwk, formatDate } from '@/utils/format';
 
@@ -11,6 +12,8 @@ interface RecentActivityProps {
 }
 
 export function RecentActivity({ activities }: RecentActivityProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <Card style={styles.card}>
       <View style={styles.headerRow}>
@@ -24,16 +27,16 @@ export function RecentActivity({ activities }: RecentActivityProps) {
               styles.iconWrap,
               {
                 backgroundColor:
-                  item.amount && item.amount >= 0 ? Colors.success.light : Colors.primary[50],
+                  item.amount && item.amount >= 0 ? colors.success.light : colors.primary[50],
               },
             ]}
           >
             {item.type === 'dividend' && (
-              <ArrowDownLeft size={16} color={Colors.success.main} />
+              <ArrowDownLeft size={16} color={colors.success.main} />
             )}
-            {item.type === 'purchase' && <ArrowUpRight size={16} color={Colors.secondary[700]} />}
-            {item.type === 'sale' && <ArrowDownLeft size={16} color={Colors.success.main} />}
-            {item.type === 'statement' && <FileText size={16} color={Colors.text.primary} />}
+            {item.type === 'purchase' && <ArrowUpRight size={16} color={colors.secondary[700]} />}
+            {item.type === 'sale' && <ArrowDownLeft size={16} color={colors.success.main} />}
+            {item.type === 'statement' && <FileText size={16} color={colors.text.primary} />}
           </View>
           <View style={styles.info}>
             <Text style={styles.itemTitle}>{item.title}</Text>
@@ -44,7 +47,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
               <Text
                 style={[
                   styles.amount,
-                  { color: item.amount >= 0 ? Colors.success.main : Colors.text.primary },
+                  { color: item.amount >= 0 ? colors.success.main : colors.text.primary },
                 ]}
               >
                 {formatSignedMwk(item.amount)}
@@ -55,7 +58,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                 styles.statusPill,
                 {
                   backgroundColor:
-                    item.status === 'completed' ? Colors.success.light : Colors.warning.light,
+                    item.status === 'completed' ? colors.success.light : colors.warning.light,
                 },
               ]}
             >
@@ -64,7 +67,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                   styles.statusText,
                   {
                     color:
-                      item.status === 'completed' ? Colors.success.dark : Colors.warning.dark,
+                      item.status === 'completed' ? colors.success.dark : colors.warning.dark,
                   },
                 ]}
               >
@@ -78,7 +81,8 @@ export function RecentActivity({ activities }: RecentActivityProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   card: {
     paddingVertical: Spacing.md + 2,
   },
@@ -89,7 +93,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   title: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
     fontSize: 16,
     lineHeight: 22,
   },
@@ -98,7 +102,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   iconWrap: {
     width: 34,
@@ -113,12 +117,12 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   itemTitle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 13,
     lineHeight: 18,
   },
   itemDate: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: 2,
   },
   right: {
@@ -126,7 +130,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   amount: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -136,8 +140,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   statusText: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     fontSize: 10,
     lineHeight: 13,
   },
-});
+  });

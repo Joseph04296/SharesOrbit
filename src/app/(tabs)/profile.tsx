@@ -1,19 +1,28 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Bell, ChevronRight, FileText, LogOut } from 'lucide-react-native';
+import { Bell, ChevronRight, FileText, LogOut, Moon, Smartphone, Sun } from 'lucide-react-native';
 
 import { Card, ContentContainer } from '@/components';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { auth } from '@/services';
 import { mockUser } from '@/services/mockData';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { userAvatar } from '@/constants/companyLogos';
 
 export default function ProfileScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors, mode, setMode } = useTheme();
   const router = useRouter();
   const { user } = useCurrentUser();
   const displayUser = user ?? mockUser;
+
+  const themeOptions = [
+    { value: 'dark' as const, label: 'Dark', icon: Moon },
+    { value: 'light' as const, label: 'Light', icon: Sun },
+    { value: 'system' as const, label: 'System', icon: Smartphone },
+  ];
 
   const handleSignOut = async () => {
     await auth.signOut();
@@ -57,12 +66,43 @@ export default function ProfileScreen() {
                 ]}
               >
                 <View style={styles.menuIcon}>
-                  <Icon size={18} color={Colors.secondary[700]} />
+                  <Icon size={18} color={colors.secondary[700]} />
                 </View>
                 <Text style={styles.menuLabel}>{label}</Text>
-                <ChevronRight size={18} color={Colors.text.muted} />
+                <ChevronRight size={18} color={colors.text.muted} />
               </Pressable>
             ))}
+          </Card>
+
+          <Card style={styles.appearanceCard}>
+            <Text style={styles.appearanceTitle}>Appearance</Text>
+            <Text style={styles.appearanceHint}>
+              Choose how SharesOrbit looks on this device.
+            </Text>
+            <View style={styles.themeRow}>
+              {themeOptions.map(({ value, label, icon: Icon }) => {
+                const active = mode === value;
+                return (
+                  <Pressable
+                    key={value}
+                    onPress={() => setMode(value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={`${label} theme`}
+                    style={({ pressed }) => [
+                      styles.themeOption,
+                      active && styles.themeOptionActive,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Icon size={20} color={active ? colors.accent.mint : colors.text.muted} />
+                    <Text style={[styles.themeLabel, active && styles.themeLabelActive]}>
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </Card>
 
           <Pressable
@@ -71,7 +111,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Sign out"
             style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}
           >
-            <LogOut size={18} color={Colors.error.main} />
+            <LogOut size={18} color={colors.error.main} />
             <Text style={styles.signOutText}>Sign Out</Text>
           </Pressable>
 
@@ -84,10 +124,11 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -95,10 +136,10 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    ...Typography.screenTitleCompact,
+    ...typography.screenTitleCompact,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
@@ -115,9 +156,9 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     overflow: 'hidden',
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
   },
   avatar: {
     width: '100%',
@@ -127,16 +168,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
     fontSize: 17,
     lineHeight: 24,
   },
   email: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     marginTop: 2,
   },
   account: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     marginTop: 4,
   },
   menuCard: {
@@ -149,7 +190,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm + 4,
     paddingHorizontal: Spacing.xs,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   menuRowFirst: {
     borderTopWidth: 0,
@@ -158,41 +199,82 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
     borderWidth: 1,
-    borderColor: Colors.accent.mintBorder,
+    borderColor: colors.accent.mintBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm + 2,
   },
   menuLabel: {
     flex: 1,
-    ...Typography.label,
+    ...typography.label,
     fontSize: 15,
     lineHeight: 20,
+  },
+  appearanceCard: {
+    marginBottom: Spacing.md,
+  },
+  appearanceTitle: {
+    ...typography.sectionTitle,
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  appearanceHint: {
+    ...typography.caption,
+    marginTop: 2,
+    marginBottom: Spacing.sm + 2,
+  },
+  themeRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  themeOption: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: Spacing.sm + 2,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+    borderColor: colors.border.default,
+    backgroundColor: colors.surface.subtle,
+  },
+  themeOptionActive: {
+    backgroundColor: colors.accent.mintSoft,
+    borderColor: colors.accent.mintBorder,
+  },
+  themeLabel: {
+    ...typography.label,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.text.muted,
+  },
+  themeLabelActive: {
+    color: colors.accent.mint,
   },
   signOut: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
     borderRadius: Radius.md,
     minHeight: 52,
   },
   signOutText: {
-    ...Typography.button,
-    color: Colors.error.main,
+    ...typography.button,
+    color: colors.error.main,
   },
   pressed: {
     opacity: 0.7,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,
   },
-});
+  });

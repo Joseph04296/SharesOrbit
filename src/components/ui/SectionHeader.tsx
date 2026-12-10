@@ -1,6 +1,7 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
-import { Typography, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -10,6 +11,7 @@ interface SectionHeaderProps {
 }
 
 export function SectionHeader({ title, subtitle, right, style }: SectionHeaderProps) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textWrap}>
@@ -21,7 +23,8 @@ export function SectionHeader({ title, subtitle, right, style }: SectionHeaderPr
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -32,10 +35,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
   },
   subtitle: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     marginTop: 2,
   },
   right: {
@@ -43,4 +46,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-});
+  });

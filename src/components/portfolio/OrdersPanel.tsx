@@ -6,7 +6,8 @@ import { ChevronDown } from 'lucide-react-native';
 import { Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { CompanyLogo, OrderStatusBadge } from '@/components/ui';
 import { api, mockStocks } from '@/services';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatDate, formatMwk, formatOrderRef } from '@/utils/format';
 import { Order } from '@/types';
 
@@ -23,6 +24,8 @@ function OrderRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const reference = formatOrderRef(order.id);
   const name = stockName(order.symbol);
 
@@ -51,7 +54,7 @@ function OrderRow({
         </View>
         <ChevronDown
           size={16}
-          color={Colors.text.muted}
+          color={colors.text.muted}
           style={[styles.chevron, expanded && styles.chevronOpen]}
         />
       </Pressable>
@@ -87,6 +90,7 @@ function DetailRow({
   value: string;
   accent?: boolean;
 }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -96,6 +100,7 @@ function DetailRow({
 }
 
 function OrdersSkeleton() {
+  const styles = useThemeStyles(createStyles);
   return (
     <Card style={styles.card}>
       {[0, 1, 2].map((i) => (
@@ -117,6 +122,7 @@ function OrdersSkeleton() {
 }
 
 export function OrdersPanel() {
+  const styles = useThemeStyles(createStyles);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -204,12 +210,13 @@ export function OrdersPanel() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   sectionTitle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 15,
     lineHeight: 20,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
     marginBottom: Spacing.sm,
   },
   card: {
@@ -218,7 +225,7 @@ const styles = StyleSheet.create({
   },
   rowWrap: {
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   row: {
     flexDirection: 'row',
@@ -230,16 +237,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   type: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   name: {
-    ...Typography.caption,
-    color: Colors.text.secondary,
+    ...typography.caption,
+    color: colors.text.secondary,
     marginTop: 2,
   },
   reference: {
-    ...Typography.footnote,
+    ...typography.footnote,
     letterSpacing: 0.3,
     marginTop: 2,
   },
@@ -248,7 +255,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   total: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   chevron: {
@@ -261,7 +268,7 @@ const styles = StyleSheet.create({
     opacity: 0.72,
   },
   detailBlock: {
-    backgroundColor: Colors.background.light,
+    backgroundColor: colors.background.light,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.sm + 4,
@@ -274,21 +281,21 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   detailLabel: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
   },
   detailValue: {
-    ...Typography.price,
+    ...typography.price,
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'right',
     flexShrink: 1,
   },
   detailValueAccent: {
-    ...Typography.valueSmall,
-    color: Colors.accent.mint,
+    ...typography.valueSmall,
+    color: colors.accent.mint,
   },
   detailNotice: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: Spacing.xs,
   },
   emptyCard: {
@@ -296,7 +303,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.lg,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },
@@ -305,7 +312,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
     gap: Spacing.md,
   },
   skeletonLeft: {
@@ -316,4 +323,4 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 8,
   },
-});
+  });

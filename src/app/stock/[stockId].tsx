@@ -13,11 +13,14 @@ import {
   mockInstrumentInfo,
 } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
 import { PortfolioPeriod } from '@/types';
 
 export default function StockDetailScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
   const [period, setPeriod] = useState<PortfolioPeriod>('3M');
@@ -81,7 +84,7 @@ export default function StockDetailScreen() {
             accessibilityLabel="Go back"
             style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
           >
-            <ChevronLeft size={24} color={Colors.text.primary} />
+            <ChevronLeft size={24} color={colors.text.primary} />
           </Pressable>
           <Pressable
             onPress={() => void toggleWatch()}
@@ -91,8 +94,8 @@ export default function StockDetailScreen() {
           >
             <Star
               size={18}
-              color={watched ? Colors.secondary[700] : Colors.text.muted}
-              fill={watched ? Colors.secondary[700] : 'transparent'}
+              color={watched ? colors.secondary[700] : colors.text.muted}
+              fill={watched ? colors.secondary[700] : 'transparent'}
             />
           </Pressable>
         </View>
@@ -111,13 +114,13 @@ export default function StockDetailScreen() {
             <View
               style={[
                 styles.changePill,
-                { backgroundColor: positive ? Colors.success.light : Colors.error.light },
+                { backgroundColor: positive ? colors.success.light : colors.error.light },
               ]}
             >
               <Text
                 style={[
                   styles.changeText,
-                  { color: positive ? Colors.success.main : Colors.error.main },
+                  { color: positive ? colors.success.main : colors.error.main },
                 ]}
               >
                 {positive ? '+' : ''}
@@ -147,7 +150,7 @@ export default function StockDetailScreen() {
           accessibilityLabel="Start buy instruction"
           style={({ pressed }) => [styles.buyButton, pressed && { opacity: 0.85 }]}
         >
-          <ArrowUpRight size={18} color={Colors.primary[900]} />
+          <ArrowUpRight size={18} color={colors.primary[900]} />
           <Text style={styles.buyButtonText}>Buy Instruction</Text>
         </Pressable>
 
@@ -160,10 +163,11 @@ export default function StockDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -181,7 +185,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -189,15 +193,15 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
   },
   watchButtonActive: {
-    backgroundColor: Colors.accent.mintSoft,
-    borderColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mintSoft,
+    borderColor: colors.accent.mint,
   },
   header: {
     flexDirection: 'row',
@@ -208,22 +212,22 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    ...Typography.label,
-    color: Colors.secondary[700],
+    ...typography.label,
+    color: colors.secondary[700],
   },
   headerInfo: {
     flex: 1,
   },
   company: {
-    ...Typography.h3,
+    ...typography.h3,
   },
   ticker: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 2,
@@ -239,7 +243,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   price: {
-    ...Typography.valueLarge,
+    ...typography.valueLarge,
   },
   changePill: {
     borderRadius: Radius.full,
@@ -247,13 +251,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   changeText: {
-    ...Typography.change,
+    ...typography.change,
   },
   statsCard: {
     paddingVertical: Spacing.md,
   },
   sampleNote: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: Spacing.sm,
   },
   buyButton: {
@@ -263,12 +267,12 @@ const styles = StyleSheet.create({
     gap: Spacing.sm - 2,
     minHeight: 52,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mint,
   },
   buyButtonText: {
-    ...Typography.button,
+    ...typography.button,
     fontSize: 14,
-    color: Colors.primary[900],
+    color: colors.primary[900],
   },
   missing: {
     flex: 1,
@@ -277,18 +281,18 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
   },
   missingTitle: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
     fontSize: 16,
     lineHeight: 22,
   },
   backLink: {
-    ...Typography.link,
+    ...typography.link,
     fontSize: 14,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
   },
-});
+  });

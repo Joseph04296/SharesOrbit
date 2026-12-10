@@ -18,7 +18,8 @@ import { ContentContainer, ErrorState, Skeleton } from '@/components/ui';
 import { PortfolioSummaryCard } from '@/components/dashboard/PortfolioSummaryCard';
 import { MiniSparkline } from '@/components/dashboard/MiniSparkline';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { userAvatar } from '@/constants/companyLogos';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -97,6 +98,8 @@ function PortfolioHoldingCard({
   reduceMotion: boolean;
   width: number;
 }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const [scale] = useState(() => new Animated.Value(1));
   const positive = changePercent >= 0;
   const spark = useMemo(() => buildSparkline(changePercent, positive), [changePercent, positive]);
@@ -126,7 +129,7 @@ function PortfolioHoldingCard({
         </View>
 
         <Text style={styles.holdingPrice}>{formatMwk(price)}</Text>
-        <Text style={[styles.holdingChange, { color: positive ? Colors.success.main : Colors.error.main }]}>
+        <Text style={[styles.holdingChange, { color: positive ? colors.success.main : colors.error.main }]}>
           {positive ? '+' : ''}
           {changePercent.toFixed(2)}%
         </Text>
@@ -140,6 +143,8 @@ function PortfolioHoldingCard({
 }
 
 function WatchlistRow({ stock, onPress }: { stock: Stock; onPress: () => void }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const positive = stock.changePercent >= 0;
 
   return (
@@ -156,7 +161,7 @@ function WatchlistRow({ stock, onPress }: { stock: Stock; onPress: () => void })
       </View>
       <View style={styles.watchPriceCol}>
         <Text style={styles.watchPrice}>{formatMwk(stock.price)}</Text>
-        <Text style={[styles.watchChange, { color: positive ? Colors.success.main : Colors.error.main }]}>
+        <Text style={[styles.watchChange, { color: positive ? colors.success.main : colors.error.main }]}>
           {positive ? '+' : ''}{stock.changePercent.toFixed(2)}%
         </Text>
       </View>
@@ -165,6 +170,8 @@ function WatchlistRow({ stock, onPress }: { stock: Stock; onPress: () => void })
 }
 
 export default function HomeScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
@@ -245,7 +252,7 @@ export default function HomeScreen() {
                 accessibilityLabel={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
                 style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
               >
-                <Bell size={20} color={Colors.text.primary} strokeWidth={1.8} />
+                <Bell size={20} color={colors.text.primary} strokeWidth={1.8} />
                 {unreadCount > 0 && <View style={styles.badge} />}
               </Pressable>
             </View>
@@ -266,7 +273,7 @@ export default function HomeScreen() {
                   style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
                 >
                   <Text style={styles.linkText}>View all</Text>
-                  <ChevronRight size={16} color={Colors.accent.mint} />
+                  <ChevronRight size={16} color={colors.accent.mint} />
                 </Pressable>
               </View>
 
@@ -300,7 +307,7 @@ export default function HomeScreen() {
                   style={({ pressed }) => [styles.linkRow, pressed && styles.pressed]}
                 >
                   <Text style={styles.linkText}>Manage</Text>
-                  <ChevronRight size={16} color={Colors.accent.mint} />
+                  <ChevronRight size={16} color={colors.accent.mint} />
                 </Pressable>
               </View>
 
@@ -329,8 +336,9 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: Colors.background.main },
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background.main },
   scroll: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, paddingBottom: Spacing.xxl },
   container: { gap: Spacing.lg + 2 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md, marginTop: Spacing.xs },
@@ -340,41 +348,41 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     overflow: 'hidden',
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
   },
   avatar: {
     width: '100%',
     height: '100%',
   },
-  greeting: { ...Typography.caption, fontSize: 13, lineHeight: 18, color: Colors.text.secondary },
-  name: { ...Typography.h2, marginTop: 1 },
-  iconButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: Colors.surface.card, borderWidth: 1, borderColor: Colors.border.default, alignItems: 'center', justifyContent: 'center' },
+  greeting: { ...typography.caption, fontSize: 13, lineHeight: 18, color: colors.text.secondary },
+  name: { ...typography.h2, marginTop: 1 },
+  iconButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface.card, borderWidth: 1, borderColor: colors.border.default, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
-  badge: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.accent.mint },
+  badge: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent.mint },
   sectionBlock: { gap: Spacing.md },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
-  sectionTitle: { ...Typography.sectionTitle },
+  sectionTitle: { ...typography.sectionTitle },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4 },
-  linkText: { ...Typography.link, fontSize: 13, lineHeight: 18 },
+  linkText: { ...typography.link, fontSize: 13, lineHeight: 18 },
   holdingsScroll: { gap: Spacing.md, paddingRight: Spacing.md },
-  holdingCard: { backgroundColor: Colors.surface.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border.light, minHeight: 200, overflow: 'hidden' },
+  holdingCard: { backgroundColor: colors.surface.card, borderRadius: Radius.lg, borderWidth: 1, borderColor: colors.border.light, minHeight: 200, overflow: 'hidden' },
   holdingTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: Spacing.md, paddingTop: Spacing.md },
   holdingTitleWrap: { flex: 1, paddingRight: Spacing.sm },
-  holdingTicker: { ...Typography.valueSmall, fontSize: 16, lineHeight: 22 },
-  holdingName: { ...Typography.caption, marginTop: 2 },
-  holdingPrice: { ...Typography.valueMedium, marginTop: Spacing.md, paddingHorizontal: Spacing.md },
-  holdingChange: { ...Typography.change, fontSize: 13, lineHeight: 18, marginTop: 4, paddingHorizontal: Spacing.md },
+  holdingTicker: { ...typography.valueSmall, fontSize: 16, lineHeight: 22 },
+  holdingName: { ...typography.caption, marginTop: 2 },
+  holdingPrice: { ...typography.valueMedium, marginTop: Spacing.md, paddingHorizontal: Spacing.md },
+  holdingChange: { ...typography.change, fontSize: 13, lineHeight: 18, marginTop: 4, paddingHorizontal: Spacing.md },
   holdingChartWrap: { marginTop: 'auto', paddingTop: Spacing.md },
   watchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, gap: Spacing.sm + 2 },
   watchInfo: { flex: 1 },
-  watchTicker: { ...Typography.valueSmall },
-  watchName: { ...Typography.caption, marginTop: 2 },
+  watchTicker: { ...typography.valueSmall },
+  watchName: { ...typography.caption, marginTop: 2 },
   watchPriceCol: { alignItems: 'flex-end', minWidth: 84 },
-  watchPrice: { ...Typography.price },
-  watchChange: { ...Typography.change, marginTop: 3 },
-  rowDivider: { height: 1, backgroundColor: Colors.border.light },
-  sampleNote: { ...Typography.footnote, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
-  footnote: { ...Typography.footnote, textAlign: 'center', paddingHorizontal: Spacing.sm },
-});
+  watchPrice: { ...typography.price },
+  watchChange: { ...typography.change, marginTop: 3 },
+  rowDivider: { height: 1, backgroundColor: colors.border.light },
+  sampleNote: { ...typography.footnote, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
+  footnote: { ...typography.footnote, textAlign: 'center', paddingHorizontal: Spacing.sm },
+  });

@@ -1,33 +1,43 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useTheme, useThemeStyles, type ThemeTokens } from '@/theme';
 import type { OrderStatus } from '@/types';
 
-const STATUS_STYLES: Record<OrderStatus, { bg: string; text: string; label: string }> = {
-  pending: { bg: Colors.warning.light, text: Colors.warning.dark, label: 'Pending review' },
-  executed: { bg: Colors.success.light, text: Colors.success.dark, label: 'Executed' },
-  cancelled: { bg: Colors.error.light, text: Colors.error.dark, label: 'Cancelled' },
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: 'Pending review',
+  executed: 'Executed',
+  cancelled: 'Cancelled',
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  const style = STATUS_STYLES[status];
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
+
+  const statusColors = {
+    pending: { bg: colors.warning.light, text: colors.warning.dark },
+    executed: { bg: colors.success.light, text: colors.success.dark },
+    cancelled: { bg: colors.error.light, text: colors.error.dark },
+  }[status];
+
   return (
-    <View style={[styles.pill, { backgroundColor: style.bg }]}>
-      <Text style={[styles.text, { color: style.text }]}>{style.label}</Text>
+    <View style={[styles.pill, { backgroundColor: statusColors.bg }]}>
+      <Text style={[styles.text, { color: statusColors.text }]}>{STATUS_LABELS[status]}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  pill: {
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 4,
-    alignSelf: 'flex-start',
-  },
-  text: {
-    ...Typography.labelSmall,
-    fontSize: 11,
-    lineHeight: 15,
-  },
-});
+const createStyles = ({ typography }: ThemeTokens) =>
+  StyleSheet.create({
+    pill: {
+      borderRadius: Radius.full,
+      paddingHorizontal: Spacing.sm + 2,
+      paddingVertical: 4,
+      alignSelf: 'flex-start',
+    },
+    text: {
+      ...typography.labelSmall,
+      fontSize: 11,
+      lineHeight: 15,
+    },
+  });

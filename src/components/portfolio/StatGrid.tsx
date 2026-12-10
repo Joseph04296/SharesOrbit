@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, Typography, Radius } from '@/constants';
+import { Radius } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface StatItemProps {
   label: string;
@@ -8,8 +9,10 @@ interface StatItemProps {
 }
 
 function StatItem({ label, value, tone = 'default' }: StatItemProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const valueColor =
-    tone === 'positive' ? Colors.success.main : tone === 'negative' ? Colors.error.main : Colors.text.primary;
+    tone === 'positive' ? colors.success.main : tone === 'negative' ? colors.error.main : colors.text.primary;
   return (
     <View style={styles.item}>
       <Text style={styles.label}>{label}</Text>
@@ -19,6 +22,7 @@ function StatItem({ label, value, tone = 'default' }: StatItemProps) {
 }
 
 export function StatGrid({ items }: { items: StatItemProps[] }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={styles.grid}>
       {items.map((item) => (
@@ -28,7 +32,8 @@ export function StatGrid({ items }: { items: StatItemProps[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -37,20 +42,20 @@ const styles = StyleSheet.create({
   item: {
     flexBasis: '47%',
     flexGrow: 1,
-    backgroundColor: Colors.surface.subtle,
+    backgroundColor: colors.surface.subtle,
     borderRadius: Radius.md,
     paddingVertical: 12,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
   },
   label: {
-    ...Typography.caption,
-    color: Colors.text.secondary,
+    ...typography.caption,
+    color: colors.text.secondary,
   },
   value: {
-    ...Typography.price,
+    ...typography.price,
     fontSize: 14,
     marginTop: 4,
   },
-});
+  });

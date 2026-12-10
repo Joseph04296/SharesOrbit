@@ -7,7 +7,8 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface ButtonProps {
   title: string;
@@ -28,6 +29,8 @@ export function Button({
   style,
   accessibilityLabel,
 }: ButtonProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const isDisabled = disabled || loading;
   const isPrimary = variant === 'primary';
 
@@ -47,7 +50,7 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? Colors.primary[900] : Colors.text.primary} />
+        <ActivityIndicator color={isPrimary ? colors.accent.onMint : colors.text.primary} />
       ) : (
         <Text style={[styles.title, isPrimary ? styles.primaryTitle : styles.secondaryTitle]}>
           {title}
@@ -57,7 +60,8 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   button: {
     minHeight: 52,
     borderRadius: Radius.full,
@@ -68,30 +72,30 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   primary: {
-    backgroundColor: Colors.accent.mint,
-    borderColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mint,
+    borderColor: colors.accent.mint,
   },
   primaryPressed: {
-    backgroundColor: Colors.secondary[600],
-    borderColor: Colors.secondary[600],
+    backgroundColor: colors.secondary[600],
+    borderColor: colors.secondary[600],
   },
   secondary: {
-    backgroundColor: Colors.surface.card,
-    borderColor: Colors.border.default,
+    backgroundColor: colors.surface.card,
+    borderColor: colors.border.default,
   },
   secondaryPressed: {
-    backgroundColor: Colors.surface.subtle,
+    backgroundColor: colors.surface.subtle,
   },
   disabled: {
     opacity: 0.45,
   },
   title: {
-    ...Typography.button,
+    ...typography.button,
   },
   primaryTitle: {
-    color: Colors.primary[900],
+    color: colors.accent.onMint,
   },
   secondaryTitle: {
-    color: Colors.text.primary,
+    color: colors.text.primary,
   },
-});
+  });

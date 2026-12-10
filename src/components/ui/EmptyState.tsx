@@ -1,7 +1,8 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { LucideIcon, Inbox } from 'lucide-react-native';
 
-import { Colors, Typography, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface EmptyStateProps {
   title: string;
@@ -12,10 +13,12 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, message, icon: Icon = Inbox, action, style }: EmptyStateProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconWrap}>
-        <Icon size={22} color={Colors.text.muted} />
+        <Icon size={22} color={colors.text.muted} />
       </View>
       <Text style={styles.title}>{title}</Text>
       {message ? <Text style={styles.message}>{message}</Text> : null}
@@ -24,7 +27,8 @@ export function EmptyState({ title, message, icon: Icon = Inbox, action, style }
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     alignItems: 'center',
     paddingVertical: Spacing.xl,
@@ -35,23 +39,23 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.surface.subtle,
+    backgroundColor: colors.surface.subtle,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.xs,
   },
   title: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
     textAlign: 'center',
   },
   message: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     textAlign: 'center',
     maxWidth: 320,
   },
   action: {
     marginTop: Spacing.sm,
   },
-});
+  });

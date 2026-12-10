@@ -2,13 +2,15 @@ import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ContentContainer } from '@/components/ui/ContentContainer';
-import { Colors, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 
 interface AuthShellProps {
   children: React.ReactNode;
 }
 
 export function AuthShell({ children }: AuthShellProps) {
+  const styles = useThemeStyles(createStyles);
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
@@ -23,10 +25,11 @@ export function AuthShell({ children }: AuthShellProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   flex: {
     flex: 1,
@@ -35,4 +38,4 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: Spacing.lg,
   },
-});
+  });

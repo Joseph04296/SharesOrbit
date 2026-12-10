@@ -6,9 +6,12 @@ import { FileText } from 'lucide-react-native';
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
 import { mockStatements } from '@/services';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 export default function StatementsScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <>
       <Stack.Screen options={{ title: 'Statements', headerShown: true }} />
@@ -31,7 +34,7 @@ export default function StatementsScreen() {
                 mockStatements.map((statement, index) => (
                   <View key={statement.id} style={[styles.row, index === 0 && styles.rowFirst]}>
                     <View style={styles.iconWrap}>
-                      <FileText size={18} color={Colors.secondary[700]} />
+                      <FileText size={18} color={colors.secondary[700]} />
                     </View>
                     <View style={styles.info}>
                       <Text style={styles.rowTitle}>{statement.title}</Text>
@@ -53,10 +56,11 @@ export default function StatementsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -69,10 +73,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    ...Typography.screenTitleCompact,
+    ...typography.screenTitleCompact,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
@@ -86,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   rowFirst: {
     borderTopWidth: 0,
@@ -95,9 +99,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
     borderWidth: 1,
-    borderColor: Colors.accent.mintBorder,
+    borderColor: colors.accent.mintBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm + 2,
@@ -106,23 +110,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowTitle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 14,
     lineHeight: 20,
   },
   period: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: 2,
   },
   size: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     marginTop: Spacing.lg,
   },
-});
+  });

@@ -5,9 +5,12 @@ import { Mail, CheckCircle2 } from 'lucide-react-native';
 import { AuthShell, AuthHeader, AuthInput } from '@/components/auth';
 import { Button, Card } from '@/components';
 import { auth, isValidEmail } from '@/services';
-import { Colors, Spacing, Typography, Radius } from '@/constants';
+import { Spacing, Radius } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 export default function ForgotPasswordScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,7 +44,7 @@ export default function ForgotPasswordScreen() {
 
         {sent ? (
           <Card style={styles.successCard}>
-            <CheckCircle2 size={40} color={Colors.success.main} />
+            <CheckCircle2 size={40} color={colors.success.main} />
             <Text style={styles.successTitle}>Check your inbox</Text>
             <Text style={styles.successText}>{sent}</Text>
           </Card>
@@ -65,7 +68,7 @@ export default function ForgotPasswordScreen() {
               keyboardType="email-address"
               autoCapitalize="none"
               error={emailError}
-              leading={<Mail size={20} color={Colors.text.muted} />}
+              leading={<Mail size={20} color={colors.text.muted} />}
             />
 
             <Button title="Send Reset Instructions" onPress={handleSend} loading={loading} style={styles.submit} />
@@ -82,30 +85,31 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   scroll: {
     paddingBottom: Spacing.xl,
   },
   errorBanner: {
-    backgroundColor: Colors.error.light,
+    backgroundColor: colors.error.light,
     borderRadius: 12,
     padding: Spacing.md - 2,
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    ...Typography.bodySmall,
-    color: Colors.error.dark,
+    ...typography.bodySmall,
+    color: colors.error.dark,
   },
   successCard: {
     alignItems: 'center',
     paddingVertical: Spacing.xl,
   },
   successTitle: {
-    ...Typography.sectionTitle,
+    ...typography.sectionTitle,
     marginTop: Spacing.md,
   },
   successText: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 21,
     marginTop: Spacing.sm,
@@ -116,11 +120,11 @@ const styles = StyleSheet.create({
   },
   backLink: {
     textAlign: 'center',
-    ...Typography.link,
+    ...typography.link,
     fontSize: 14,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
     marginTop: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
   },
-});
+  });

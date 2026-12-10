@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
-import { Colors, Typography } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface AuthCheckboxProps {
   checked: boolean;
@@ -11,6 +11,8 @@ interface AuthCheckboxProps {
 }
 
 export function AuthCheckbox({ checked, onToggle, label, linkText, onLinkPress }: AuthCheckboxProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <Pressable
@@ -20,7 +22,7 @@ export function AuthCheckbox({ checked, onToggle, label, linkText, onLinkPress }
         accessibilityLabel={label}
         style={({ pressed }) => [styles.box, checked && styles.boxChecked, pressed && { opacity: 0.7 }]}
       >
-        {checked && <Check size={14} color={Colors.primary[900]} />}
+        {checked && <Check size={14} color={colors.accent.onMint} />}
       </Pressable>
       <Text style={styles.label}>
         {label}
@@ -35,7 +37,8 @@ export function AuthCheckbox({ checked, onToggle, label, linkText, onLinkPress }
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -45,24 +48,24 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: Colors.border.strong,
+    borderColor: colors.border.strong,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     marginRight: 10,
   },
   boxChecked: {
-    backgroundColor: Colors.secondary[700],
-    borderColor: Colors.secondary[700],
+    backgroundColor: colors.secondary[700],
+    borderColor: colors.secondary[700],
   },
   label: {
     flex: 1,
-    ...Typography.bodySmall,
-    color: Colors.text.secondary,
+    ...typography.bodySmall,
+    color: colors.text.secondary,
   },
   link: {
-    ...Typography.link,
+    ...typography.link,
     fontSize: 13,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
-});
+  });

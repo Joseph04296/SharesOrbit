@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { DemoBadge } from '@/components/dashboard/DemoBadge';
-import { Colors, Typography } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { PerformancePoint, PortfolioPeriod } from '@/types';
 
 const PERIOD_DAYS: Record<PortfolioPeriod, number> = {
@@ -29,8 +29,11 @@ export function PerformanceChart({
   history,
   period,
   onPeriodChange,
-  accentColor = Colors.secondary[700],
+  accentColor,
 }: PerformanceChartProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
+  const resolvedAccentColor = accentColor ?? colors.secondary[700];
   const filtered = useMemo(() => {
     if (history.length < 2) return history;
 
@@ -59,7 +62,7 @@ export function PerformanceChart({
     };
   }, [filtered]);
 
-  const lineColor = positive ? accentColor : Colors.error.main;
+  const lineColor = positive ? resolvedAccentColor : colors.error.main;
   const change = ((filtered[filtered.length - 1].value - filtered[0].value) / filtered[0].value) * 100;
 
   const periods: PortfolioPeriod[] = ['1W', '1M', '3M', '6M', '1Y', 'ALL'];
@@ -93,7 +96,8 @@ export function PerformanceChart({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -101,7 +105,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   change: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -111,17 +115,17 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   period: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.text.muted,
+    color: colors.text.muted,
     paddingVertical: 4,
     paddingHorizontal: 10,
     borderRadius: 12,
     overflow: 'hidden',
   },
   periodActive: {
-    color: Colors.secondary[700],
-    backgroundColor: Colors.secondary[50],
+    color: colors.secondary[700],
+    backgroundColor: colors.secondary[50],
   },
-});
+  });

@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components';
 import { DemoBadge } from './DemoBadge';
-import { Spacing, Radius, Typography } from '@/constants';
+import { Spacing, Radius } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 import { AllocationSlice } from '@/types';
 
 interface PortfolioAllocationProps {
@@ -9,6 +10,7 @@ interface PortfolioAllocationProps {
 }
 
 export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
+  const styles = useThemeStyles(createStyles);
   return (
     <Card style={styles.card}>
       <View style={styles.headerRow}>
@@ -36,7 +38,8 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ typography }: ThemeTokens) =>
+  StyleSheet.create({
   card: {
     paddingVertical: Spacing.md + 2,
   },
@@ -47,7 +50,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md - 2,
   },
   title: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
   },
   bar: {
     flexDirection: 'row',
@@ -75,11 +78,11 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     flex: 1,
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
   },
   legendPercent: {
-    ...Typography.price,
+    ...typography.price,
     fontSize: 13,
     lineHeight: 18,
   },
-});
+  });

@@ -5,10 +5,13 @@ import { Bell } from 'lucide-react-native';
 
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { mockNotifications } from '@/services';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatDate } from '@/utils/format';
 
 export default function NotificationsScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   return (
     <>
       <Stack.Screen options={{ title: 'Notifications', headerShown: true }} />
@@ -31,7 +34,7 @@ export default function NotificationsScreen() {
                     style={[styles.row, index === 0 && styles.rowFirst]}
                   >
                     <View style={[styles.iconWrap, !notification.read && styles.iconUnread]}>
-                      <Bell size={16} color={Colors.secondary[700]} />
+                      <Bell size={16} color={colors.secondary[700]} />
                     </View>
                     <View style={styles.info}>
                       <Text style={styles.rowTitle}>{notification.title}</Text>
@@ -50,10 +53,11 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -61,10 +65,10 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    ...Typography.screenTitleCompact,
+    ...typography.screenTitleCompact,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
@@ -78,7 +82,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingVertical: Spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   rowFirst: {
     borderTopWidth: 0,
@@ -87,41 +91,41 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface.subtle,
+    backgroundColor: colors.surface.subtle,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: Spacing.sm + 2,
   },
   iconUnread: {
-    backgroundColor: Colors.accent.mintSoft,
-    borderColor: Colors.accent.mintBorder,
+    backgroundColor: colors.accent.mintSoft,
+    borderColor: colors.accent.mintBorder,
   },
   info: {
     flex: 1,
   },
   rowTitle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 14,
     lineHeight: 20,
   },
   body: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 12,
     lineHeight: 18,
     marginTop: 3,
   },
   date: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: 4,
   },
   unreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.accent.mint,
+    backgroundColor: colors.accent.mint,
     marginTop: 6,
     marginLeft: Spacing.sm,
   },
-});
+  });

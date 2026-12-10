@@ -1,7 +1,8 @@
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Colors, Spacing } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 import { ContentContainer } from './ContentContainer';
 
 interface ScreenProps {
@@ -10,6 +11,7 @@ interface ScreenProps {
 }
 
 export function Screen({ children, style }: ScreenProps) {
+  const styles = useThemeStyles(createStyles);
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ContentContainer style={[styles.content, style]}>{children}</ContentContainer>
@@ -17,14 +19,15 @@ export function Screen({ children, style }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   content: {
     flex: 1,
     paddingHorizontal: Spacing.md,
     paddingTop: Spacing.sm,
   },
-});
+  });

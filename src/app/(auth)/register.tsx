@@ -5,7 +5,8 @@ import { Mail, Phone, User } from 'lucide-react-native';
 import { AuthShell, AuthHeader, AuthInput, AuthPasswordInput, AuthCheckbox } from '@/components/auth';
 import { Button } from '@/components';
 import { auth, isValidEmail, isValidMalawiPhone, isStrongPassword } from '@/services';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 interface FieldErrors {
   fullName?: string;
@@ -17,6 +18,8 @@ interface FieldErrors {
 }
 
 export default function RegisterScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -93,7 +96,7 @@ export default function RegisterScreen() {
           }}
           placeholder="e.g. Chikondi Banda"
           error={errors.fullName ?? null}
-          leading={<User size={20} color={Colors.text.muted} />}
+          leading={<User size={20} color={colors.text.muted} />}
         />
 
         <AuthInput
@@ -107,7 +110,7 @@ export default function RegisterScreen() {
           keyboardType="email-address"
           autoCapitalize="none"
           error={errors.email ?? null}
-          leading={<Mail size={20} color={Colors.text.muted} />}
+          leading={<Mail size={20} color={colors.text.muted} />}
         />
 
         <AuthInput
@@ -120,7 +123,7 @@ export default function RegisterScreen() {
           placeholder="XX XXX XXXX"
           keyboardType="phone-pad"
           error={errors.phone ?? null}
-          leading={<Phone size={20} color={Colors.text.muted} />}
+          leading={<Phone size={20} color={colors.text.muted} />}
           trailing={
             <View style={styles.codeBadge}>
               <Text style={styles.codeText}>+265</Text>
@@ -175,36 +178,37 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   scroll: {
     paddingBottom: Spacing.xl,
   },
   errorBanner: {
-    backgroundColor: Colors.error.light,
+    backgroundColor: colors.error.light,
     borderRadius: 12,
     padding: Spacing.md - 2,
     marginBottom: Spacing.md,
   },
   errorBannerText: {
-    ...Typography.bodySmall,
-    color: Colors.error.dark,
+    ...typography.bodySmall,
+    color: colors.error.dark,
   },
   codeBadge: {
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
   codeText: {
-    ...Typography.label,
-    color: Colors.text.secondary,
+    ...typography.label,
+    color: colors.text.secondary,
   },
   termsRow: {
     marginBottom: Spacing.lg,
   },
   termsError: {
-    ...Typography.caption,
-    color: Colors.error.main,
+    ...typography.caption,
+    color: colors.error.main,
     marginTop: Spacing.xs,
     marginLeft: 30,
   },
@@ -217,11 +221,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
   },
   footerText: {
-    ...Typography.bodySmall,
+    ...typography.bodySmall,
     fontSize: 14,
     lineHeight: 20,
   },
   footerLink: {
-    ...Typography.link,
+    ...typography.link,
   },
-});
+  });

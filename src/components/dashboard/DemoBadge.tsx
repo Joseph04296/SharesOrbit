@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { Colors, Radius, Typography } from '@/constants';
+import { Radius } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 
 export function DemoBadge({ style }: { style?: object }) {
+  const styles = useThemeStyles(createStyles);
   return (
     <View style={[styles.badge, style]}>
       <Text style={styles.text}>DEMO DATA</Text>
@@ -9,21 +11,22 @@ export function DemoBadge({ style }: { style?: object }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   badge: {
-    backgroundColor: Colors.surface.subtle,
+    backgroundColor: colors.surface.subtle,
     borderRadius: Radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
   },
   text: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     fontSize: 10,
     lineHeight: 14,
     letterSpacing: 0.5,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
-});
+  });

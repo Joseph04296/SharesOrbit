@@ -8,7 +8,8 @@ import { DemoBadge } from '@/components/dashboard';
 import { SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
 import { mockMarketIndex, mockStocks } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 
 function sectorOf(stockId: string): string {
   const map: Record<string, string> = {
@@ -24,6 +25,8 @@ function sectorOf(stockId: string): string {
 }
 
 export default function MarketScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [sector, setSector] = useState('All');
@@ -86,7 +89,7 @@ export default function MarketScreen() {
               <Text
                 style={[
                   styles.indexChange,
-                  { color: mockMarketIndex.change >= 0 ? Colors.success.main : Colors.error.main },
+                  { color: mockMarketIndex.change >= 0 ? colors.success.main : colors.error.main },
                 ]}
               >
                 {mockMarketIndex.change >= 0 ? '▲' : '▼'}{' '}
@@ -161,10 +164,11 @@ export default function MarketScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -177,10 +181,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    ...Typography.screenTitleCompact,
+    ...typography.screenTitleCompact,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
@@ -196,21 +200,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   indexName: {
-    ...Typography.cardTitle,
+    ...typography.cardTitle,
   },
   indexChange: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
   },
   indexValue: {
-    ...Typography.valueLarge,
+    ...typography.valueLarge,
     fontSize: 28,
     lineHeight: 34,
     marginTop: 4,
   },
   sampleNote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: 4,
   },
   controls: {
@@ -225,24 +229,24 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   toggle: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.muted,
+    color: colors.text.muted,
   },
   toggleActive: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
   listCard: {
     paddingVertical: Spacing.xs,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,
   },
-});
+  });

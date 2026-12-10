@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, Radius, Typography } from '@/constants';
+import { Radius } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { PortfolioHolding } from '@/types';
 import { formatMwk } from '@/utils/format';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
@@ -10,6 +11,8 @@ interface HoldingRowProps {
 }
 
 export function HoldingRow({ holding, onPress }: HoldingRowProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const value = holding.units * holding.currentPrice;
   const cost = holding.units * holding.averageCost;
   const gain = value - cost;
@@ -34,7 +37,7 @@ export function HoldingRow({ holding, onPress }: HoldingRowProps) {
       </View>
       <View style={styles.right}>
         <Text style={styles.value}>{formatMwk(value)}</Text>
-        <Text style={[styles.gain, { color: positive ? Colors.success.main : Colors.error.main }]}>
+        <Text style={[styles.gain, { color: positive ? colors.success.main : colors.error.main }]}>
           {positive ? '+' : ''}
           {formatMwk(gain)} ({positive ? '+' : ''}
           {gainPct.toFixed(1)}%)
@@ -44,26 +47,27 @@ export function HoldingRow({ holding, onPress }: HoldingRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: Colors.border.light,
+    borderTopColor: colors.border.light,
   },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: Radius.md,
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   avatarText: {
-    ...Typography.label,
-    color: Colors.secondary[700],
+    ...typography.label,
+    color: colors.secondary[700],
   },
   info: {
     flex: 1,
@@ -71,21 +75,21 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   name: {
-    ...Typography.valueSmall,
+    ...typography.valueSmall,
     fontSize: 14,
   },
   meta: {
-    ...Typography.caption,
+    ...typography.caption,
     marginTop: 2,
   },
   right: {
     alignItems: 'flex-end',
   },
   value: {
-    ...Typography.price,
+    ...typography.price,
   },
   gain: {
-    ...Typography.change,
+    ...typography.change,
     marginTop: 2,
   },
-});
+  });

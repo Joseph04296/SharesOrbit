@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Spacing, Typography } from '@/constants';
+import { Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { BrandMark } from './BrandMark';
 
 interface AuthHeaderProps {
@@ -11,6 +12,8 @@ interface AuthHeaderProps {
 }
 
 export function AuthHeader({ title, subtitle, showBack = true }: AuthHeaderProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
 
   return (
@@ -24,7 +27,7 @@ export function AuthHeader({ title, subtitle, showBack = true }: AuthHeaderProps
             accessibilityLabel="Go back"
             accessibilityRole="button"
           >
-            <ChevronLeft size={22} color={Colors.text.primary} />
+            <ChevronLeft size={22} color={colors.text.primary} />
           </Pressable>
         )}
       </View>
@@ -34,7 +37,8 @@ export function AuthHeader({ title, subtitle, showBack = true }: AuthHeaderProps
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   container: {
     marginTop: Spacing.md,
     marginBottom: Spacing.lg,
@@ -51,15 +55,15 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
   },
   title: {
-    ...Typography.screenTitle,
+    ...typography.screenTitle,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     marginTop: Spacing.xs,
   },
-});
+  });

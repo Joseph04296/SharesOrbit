@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 import { AuthInput } from './AuthInput';
-import { Colors } from '@/constants';
+import { useTheme } from '@/theme';
 
 interface AuthPasswordInputProps {
   label: string;
@@ -19,6 +19,7 @@ export function AuthPasswordInput({
   placeholder,
   error,
 }: AuthPasswordInputProps) {
+  const { colors } = useTheme();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -38,9 +39,9 @@ export function AuthPasswordInput({
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}
         >
           {visible ? (
-            <EyeOff size={20} color={Colors.text.muted} />
+            <EyeOff size={20} color={colors.text.muted} />
           ) : (
-            <Eye size={20} color={Colors.text.muted} />
+            <Eye size={20} color={colors.text.muted} />
           )}
         </Pressable>
       }

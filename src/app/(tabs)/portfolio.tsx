@@ -19,7 +19,8 @@ import {
   mockPortfolioHistory,
   mockPortfolioSummary,
 } from '@/services/mockData';
-import { Colors, Radius, Spacing, Typography } from '@/constants';
+import { Radius, Spacing } from '@/constants';
+import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
 import { PortfolioHolding, PortfolioPeriod } from '@/types';
 
@@ -48,6 +49,8 @@ function holdingGain(h: PortfolioHolding) {
 }
 
 export default function PortfolioScreen() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
   const router = useRouter();
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const [period, setPeriod] = useState<PortfolioPeriod>('1Y');
@@ -141,7 +144,7 @@ export default function PortfolioScreen() {
                 <Text
                   style={[
                     styles.overviewChange,
-                    { color: totalGain >= 0 ? Colors.success.main : Colors.error.main },
+                    { color: totalGain >= 0 ? colors.success.main : colors.error.main },
                   ]}
                 >
                   {totalGain >= 0 ? '+' : ''}
@@ -184,13 +187,13 @@ export default function PortfolioScreen() {
               />
 
               <View style={styles.searchWrap}>
-                <Search size={18} color={Colors.text.muted} />
+                <Search size={18} color={colors.text.muted} />
                 <TextInput
                   style={styles.searchInput}
                   value={query}
                   onChangeText={setQuery}
                   placeholder="Search company or ticker"
-                  placeholderTextColor={Colors.text.muted}
+                  placeholderTextColor={colors.text.muted}
                   accessibilityLabel="Search holdings"
                 />
               </View>
@@ -234,7 +237,7 @@ export default function PortfolioScreen() {
                   >
                     <Text style={[styles.sortText, sortKey === 'performance' && styles.sortTextActive]}>Perf.</Text>
                   </Pressable>
-                  <ArrowUpDown size={14} color={Colors.text.muted} />
+                  <ArrowUpDown size={14} color={colors.text.muted} />
                 </View>
               </View>
 
@@ -276,10 +279,11 @@ export default function PortfolioScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: Colors.background.main,
+    backgroundColor: colors.background.main,
   },
   scroll: {
     paddingHorizontal: Spacing.md,
@@ -287,10 +291,10 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl,
   },
   title: {
-    ...Typography.screenTitleCompact,
+    ...typography.screenTitleCompact,
   },
   subtitle: {
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
@@ -299,9 +303,9 @@ const styles = StyleSheet.create({
   tabsRow: {
     flexDirection: 'row',
     gap: Spacing.xs,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     borderRadius: Radius.full,
     padding: 4,
     marginBottom: Spacing.lg,
@@ -314,16 +318,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabActive: {
-    backgroundColor: Colors.accent.mintSoft,
+    backgroundColor: colors.accent.mintSoft,
   },
   tabText: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 13,
     lineHeight: 18,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   tabTextActive: {
-    color: Colors.accent.mint,
+    color: colors.accent.mint,
   },
   pressed: {
     opacity: 0.72,
@@ -338,18 +342,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   overviewLabel: {
-    ...Typography.labelSmall,
+    ...typography.labelSmall,
     letterSpacing: 0.8,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   overviewValue: {
-    ...Typography.valueDisplay,
+    ...typography.valueDisplay,
     fontSize: 32,
     lineHeight: 38,
     marginTop: Spacing.sm,
   },
   overviewChange: {
-    ...Typography.change,
+    ...typography.change,
     fontSize: 13,
     lineHeight: 18,
     marginTop: 4,
@@ -362,7 +366,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   sampleNote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     marginTop: Spacing.sm,
   },
   sectionHeader: {
@@ -373,20 +377,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm - 2,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     paddingHorizontal: Spacing.sm + 2,
     height: 48,
     marginBottom: Spacing.sm,
   },
   searchInput: {
     flex: 1,
-    ...Typography.body,
+    ...typography.body,
     fontSize: 14,
     lineHeight: 20,
-    color: Colors.text.primary,
+    color: colors.text.primary,
   },
   controlsRow: {
     gap: Spacing.sm,
@@ -400,23 +404,23 @@ const styles = StyleSheet.create({
   chip: {
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    backgroundColor: Colors.surface.card,
+    backgroundColor: colors.surface.card,
   },
   chipActive: {
-    backgroundColor: Colors.secondary[700],
-    borderColor: Colors.secondary[700],
+    backgroundColor: colors.secondary[700],
+    borderColor: colors.secondary[700],
   },
   chipText: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.text.secondary,
+    color: colors.text.secondary,
   },
   chipTextActive: {
-    color: Colors.primary[900],
+    color: colors.accent.onMint,
   },
   sortWrap: {
     flexDirection: 'row',
@@ -428,21 +432,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   sortText: {
-    ...Typography.label,
+    ...typography.label,
     fontSize: 12,
     lineHeight: 16,
-    color: Colors.text.muted,
+    color: colors.text.muted,
   },
   sortTextActive: {
-    color: Colors.secondary[700],
+    color: colors.secondary[700],
   },
   holdingsCard: {
     paddingVertical: Spacing.xs,
   },
   footnote: {
-    ...Typography.footnote,
+    ...typography.footnote,
     textAlign: 'center',
     paddingHorizontal: Spacing.sm,
     marginTop: Spacing.lg,
   },
-});
+  });

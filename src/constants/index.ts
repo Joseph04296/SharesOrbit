@@ -1,4 +1,7 @@
-export { Colors } from './Colors';
-export type { AppColor } from './Colors';
-export { Spacing, Radius, Shadow } from './Spacing';
-export { Typography, FontFamily } from './Typography';
+export { darkColors, lightColors } from './Colors';
+export type { ThemeColors } from './Colors';
+export { Spacing, Radius } from './Spacing';
+export { createShadow } from './Shadow';
+export type { ThemeShadow } from './Shadow';
+export { FontFamily, createTypography } from './Typography';
+export type { TypographyStyles } from './Typography';

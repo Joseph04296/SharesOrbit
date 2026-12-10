@@ -1,12 +1,13 @@
 import { Tabs } from 'expo-router';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import {
   Home as HomeIcon,
   Briefcase,
   LineChart,
   User,
 } from 'lucide-react-native';
-import { Colors, Typography } from '@/constants';
+
+import { useTheme } from '@/theme';
 
 function TabIcon({
   focused,
@@ -15,30 +16,42 @@ function TabIcon({
   focused: boolean;
   children: React.ReactNode;
 }) {
+  const { colors } = useTheme();
   return (
-    <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+    <View
+      style={{
+        width: 42,
+        height: 30,
+        borderRadius: 15,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? colors.accent.mintSoft : 'transparent',
+      }}
+    >
       {children}
     </View>
   );
 }
 
 export default function TabLayout() {
+  const { colors, typography } = useTheme();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.accent.mint,
-        tabBarInactiveTintColor: Colors.text.muted,
+        tabBarActiveTintColor: colors.accent.mint,
+        tabBarInactiveTintColor: colors.text.muted,
         tabBarStyle: {
-          backgroundColor: '#0C0D0E',
-          borderTopColor: Colors.border.light,
+          backgroundColor: colors.background.nav,
+          borderTopColor: colors.border.light,
           borderTopWidth: 1,
           height: 64,
           paddingTop: 8,
           paddingBottom: 8,
         },
         tabBarLabelStyle: {
-          ...Typography.navLabel,
+          ...typography.navLabel,
           marginTop: 2,
         },
       }}
@@ -90,16 +103,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  iconWrap: {
-    width: 42,
-    height: 30,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconWrapActive: {
-    backgroundColor: 'rgba(0, 232, 186, 0.10)',
-  },
-});

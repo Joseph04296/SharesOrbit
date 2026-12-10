@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { ImageSourcePropType } from 'react-native';
 
-import { Colors, Typography } from '@/constants';
+import { useThemeStyles, type ThemeTokens } from '@/theme';
 import { companyLogos } from '@/constants/companyLogos';
 
 interface CompanyLogoProps {
@@ -16,6 +16,7 @@ interface CompanyLogoProps {
  * initials placeholder. Never invents a logo.
  */
 export function CompanyLogo({ name, symbol, size = 40, logoSource }: CompanyLogoProps) {
+  const styles = useThemeStyles(createStyles);
   const initials = symbol.slice(0, 2).toUpperCase();
   const radius = Math.round(size * 0.32);
   const source = logoSource ?? companyLogos[symbol.toUpperCase()] ?? null;
@@ -54,23 +55,24 @@ export function CompanyLogo({ name, symbol, size = 40, logoSource }: CompanyLogo
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, typography }: ThemeTokens) =>
+  StyleSheet.create({
   frame: {
-    backgroundColor: Colors.surface.white,
+    backgroundColor: colors.surface.white,
     borderWidth: 1,
-    borderColor: Colors.border.light,
+    borderColor: colors.border.light,
     overflow: 'hidden',
   },
   placeholder: {
-    backgroundColor: Colors.surface.muted,
+    backgroundColor: colors.surface.muted,
     borderWidth: 1,
-    borderColor: Colors.border.default,
+    borderColor: colors.border.default,
     alignItems: 'center',
     justifyContent: 'center',
   },
   initials: {
-    ...Typography.label,
-    color: Colors.text.primary,
+    ...typography.label,
+    color: colors.text.primary,
     letterSpacing: 0.4,
   },
-});
+  });
