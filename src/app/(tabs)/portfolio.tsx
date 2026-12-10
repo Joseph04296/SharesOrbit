@@ -22,7 +22,7 @@ import {
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
-import { PortfolioHolding, PortfolioPeriod } from '@/types';
+import { PortfolioHolding } from '@/types';
 
 type SortKey = 'name' | 'value' | 'performance';
 type SortDir = 'asc' | 'desc';
@@ -53,7 +53,6 @@ export default function PortfolioScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { tab } = useLocalSearchParams<{ tab?: string }>();
-  const [period, setPeriod] = useState<PortfolioPeriod>('1Y');
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('value');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
@@ -135,8 +134,6 @@ export default function PortfolioScreen() {
 
           {activeTab === 'holdings' ? (
             <>
-              <SectionHeader title="Overview" style={styles.sectionHeaderTop} />
-
               <View style={styles.overviewBlock}>
                 <View style={styles.overviewHeader}>
                   <Text style={styles.overviewLabel}>TOTAL PORTFOLIO VALUE</Text>
@@ -154,13 +151,13 @@ export default function PortfolioScreen() {
                   {totalGainPct.toFixed(1)}%) all time
                 </Text>
                 <View style={styles.chartWrap}>
-                  <PerformanceChart history={mockPortfolioHistory} period={period} onPeriodChange={setPeriod} />
+                  <PerformanceChart history={mockPortfolioHistory} period="1Y" showPeriodSelector={false} />
                 </View>
               </View>
 
               <PortfolioAllocation allocation={mockAllocation} />
 
-              <View style={styles.statsWrap}>
+              <Card style={styles.statsCard}>
                 <StatGrid
                   items={[
                     { label: 'Total invested', value: formatMwk(totalCost) },
@@ -180,7 +177,7 @@ export default function PortfolioScreen() {
                   ]}
                 />
                 <Text style={styles.sampleNote}>Illustrative figures — not live account data.</Text>
-              </View>
+              </Card>
 
               <SectionHeader
                 title="My holdings"
@@ -362,15 +359,13 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   chartWrap: {
     marginTop: Spacing.lg,
   },
-  statsWrap: {
-    marginBottom: Spacing.lg,
+  statsCard: {
+    paddingVertical: Spacing.md,
+    marginBottom: Spacing.md,
   },
   sampleNote: {
     ...typography.footnote,
     marginTop: Spacing.sm,
-  },
-  sectionHeaderTop: {
-    marginBottom: Spacing.md,
   },
   sectionHeader: {
     marginTop: Spacing.lg,

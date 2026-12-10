@@ -12,14 +12,20 @@ function stockName(symbol: string): string {
   return mockStocks.find((stock) => stock.symbol === symbol)?.name ?? symbol;
 }
 
-function TransactionRow({ transaction }: { transaction: Transaction }) {
+function TransactionRow({
+  transaction,
+  showDivider,
+}: {
+  transaction: Transaction;
+  showDivider: boolean;
+}) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useTheme();
   const name = stockName(transaction.symbol);
   const isBuy = transaction.type === 'buy';
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, showDivider && styles.rowDivider]}>
       <CompanyLogo name={name} symbol={transaction.symbol} size={40} />
       <View style={styles.info}>
         <Text style={styles.type}>
@@ -53,8 +59,8 @@ export function TransactionsPanel() {
     <View>
       <Text style={styles.sectionTitle}>Transactions</Text>
       <Card style={styles.card}>
-        {sorted.map((transaction) => (
-          <TransactionRow key={transaction.id} transaction={transaction} />
+        {sorted.map((transaction, index) => (
+          <TransactionRow key={transaction.id} transaction={transaction} showDivider={index > 0} />
         ))}
       </Card>
       <Text style={styles.footnote}>
@@ -83,6 +89,8 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     alignItems: 'center',
     gap: Spacing.sm + 2,
     paddingVertical: Spacing.sm + 4,
+  },
+  rowDivider: {
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
   },

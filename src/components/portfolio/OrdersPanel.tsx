@@ -19,10 +19,12 @@ function OrderRow({
   order,
   expanded,
   onToggle,
+  showDivider,
 }: {
   order: Order;
   expanded: boolean;
   onToggle: () => void;
+  showDivider: boolean;
 }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useTheme();
@@ -30,7 +32,7 @@ function OrderRow({
   const name = stockName(order.symbol);
 
   return (
-    <View style={styles.rowWrap}>
+    <View style={[styles.rowWrap, showDivider && styles.rowDivider]}>
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
@@ -169,12 +171,13 @@ export function OrdersPanel() {
         <>
           <Text style={styles.sectionTitle}>Pending broker review</Text>
           <Card style={styles.card}>
-            {pending.map((order) => (
+            {pending.map((order, index) => (
               <OrderRow
                 key={order.id}
                 order={order}
                 expanded={expandedId === order.id}
                 onToggle={() => toggle(order.id)}
+                showDivider={index > 0}
               />
             ))}
           </Card>
@@ -191,12 +194,13 @@ export function OrdersPanel() {
         </Card>
       ) : (
         <Card style={styles.card}>
-          {history.map((order) => (
+          {history.map((order, index) => (
             <OrderRow
               key={order.id}
               order={order}
               expanded={expandedId === order.id}
               onToggle={() => toggle(order.id)}
+              showDivider={index > 0}
             />
           ))}
         </Card>
@@ -223,7 +227,8 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     paddingVertical: Spacing.xs,
     marginBottom: Spacing.lg,
   },
-  rowWrap: {
+  rowWrap: {},
+  rowDivider: {
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
   },

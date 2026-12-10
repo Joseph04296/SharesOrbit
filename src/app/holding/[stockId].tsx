@@ -140,8 +140,8 @@ export default function HoldingDetailsScreen() {
           {transactions.length === 0 ? (
             <Text style={styles.emptyList}>No transactions recorded yet.</Text>
           ) : (
-            transactions.map((t) => (
-              <View key={t.id} style={styles.listRow}>
+            transactions.map((t, index) => (
+              <View key={t.id} style={[styles.listRow, index === 0 && styles.listRowFirst]}>
                 <View
                   style={[
                     styles.txIcon,
@@ -173,8 +173,8 @@ export default function HoldingDetailsScreen() {
           {dividends.length === 0 ? (
             <Text style={styles.emptyList}>No dividends received for this holding yet.</Text>
           ) : (
-            dividends.map((d) => (
-              <View key={d.id} style={styles.listRow}>
+            dividends.map((d, index) => (
+              <View key={d.id} style={[styles.listRow, index === 0 && styles.listRowFirst]}>
                 <View style={[styles.txIcon, { backgroundColor: colors.success.light }]}>
                   <Coins size={15} color={colors.success.main} />
                 </View>
@@ -321,6 +321,9 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
+  },
+  listRowFirst: {
+    borderTopWidth: 0,
   },
   txIcon: {
     width: 30,

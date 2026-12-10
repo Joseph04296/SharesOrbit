@@ -21,8 +21,9 @@ const PAD = 6;
 interface PerformanceChartProps {
   history: PerformancePoint[];
   period: PortfolioPeriod;
-  onPeriodChange: (period: PortfolioPeriod) => void;
+  onPeriodChange?: (period: PortfolioPeriod) => void;
   accentColor?: string;
+  showPeriodSelector?: boolean;
 }
 
 export function PerformanceChart({
@@ -30,6 +31,7 @@ export function PerformanceChart({
   period,
   onPeriodChange,
   accentColor,
+  showPeriodSelector = true,
 }: PerformanceChartProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useTheme();
@@ -69,29 +71,33 @@ export function PerformanceChart({
 
   return (
     <View>
-      <View style={styles.headerRow}>
-        <Text style={[styles.change, { color: lineColor }]}>
-          {change >= 0 ? '+' : ''}
-          {change.toFixed(2)}% over selected period
-        </Text>
-        <DemoBadge />
-      </View>
+      {showPeriodSelector ? (
+        <View style={styles.headerRow}>
+          <Text style={[styles.change, { color: lineColor }]}>
+            {change >= 0 ? '+' : ''}
+            {change.toFixed(2)}% over selected period
+          </Text>
+          <DemoBadge />
+        </View>
+      ) : null}
       <Svg width="100%" height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`} preserveAspectRatio="none">
         <Path d={path} fill="none" stroke={lineColor} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
-      <View style={styles.periodRow}>
-        {periods.map((p) => (
-          <Text
-            key={p}
-            onPress={() => onPeriodChange(p)}
-            style={[styles.period, p === period && styles.periodActive]}
-            accessibilityRole="button"
-            accessibilityLabel={`Show ${p} performance`}
-          >
-            {p}
-          </Text>
-        ))}
-      </View>
+      {showPeriodSelector && onPeriodChange ? (
+        <View style={styles.periodRow}>
+          {periods.map((p) => (
+            <Text
+              key={p}
+              onPress={() => onPeriodChange(p)}
+              style={[styles.period, p === period && styles.periodActive]}
+              accessibilityRole="button"
+              accessibilityLabel={`Show ${p} performance`}
+            >
+              {p}
+            </Text>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

@@ -20,8 +20,8 @@ export function RecentActivity({ activities }: RecentActivityProps) {
         <Text style={styles.title}>Recent activity</Text>
         <DemoBadge />
       </View>
-      {activities.map((item) => (
-        <View key={item.id} style={styles.row}>
+      {activities.map((item, index) => (
+        <View key={item.id} style={[styles.row, index === 0 && styles.rowFirst]}>
           <View
             style={[
               styles.iconWrap,
@@ -103,6 +103,9 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
+  },
+  rowFirst: {
+    borderTopWidth: 0,
   },
   iconWrap: {
     width: 34,

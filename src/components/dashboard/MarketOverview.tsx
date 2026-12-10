@@ -45,7 +45,7 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
 
       <Card style={styles.watchCard}>
         <Text style={styles.watchTitle}>Watchlist</Text>
-        {watchlist.slice(0, 4).map((stock) => {
+        {watchlist.slice(0, 4).map((stock, index) => {
           const positive = stock.change >= 0;
           return (
             <Pressable
@@ -58,7 +58,11 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
               }
               accessibilityRole="button"
               accessibilityLabel={`Trade ${stock.symbol}`}
-              style={({ pressed }) => [styles.stockRow, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [
+                styles.stockRow,
+                index === 0 && styles.stockRowFirst,
+                pressed && { opacity: 0.7 },
+              ]}
             >
               <View style={styles.stockInfo}>
                 <Text style={styles.stockSymbol}>{stock.symbol}</Text>
@@ -134,6 +138,9 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     paddingVertical: Spacing.sm + 2,
     borderTopWidth: 1,
     borderTopColor: colors.border.light,
+  },
+  stockRowFirst: {
+    borderTopWidth: 0,
   },
   stockInfo: {
     flex: 1,
