@@ -34,6 +34,7 @@ export interface User {
   fullName: string;
   email: string;
   accountNumber: string;
+  phone?: string;
 }
 
 export interface PortfolioSummary {

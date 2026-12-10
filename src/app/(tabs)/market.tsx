@@ -5,12 +5,21 @@ import { useFocusEffect, useRouter } from 'expo-router';
 
 import { Card, ContentContainer, EmptyState } from '@/components';
 import { DemoBadge } from '@/components/dashboard';
-import { SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
-import { api } from '@/services';
+import { MarketSortChips, SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
+import { api, recentSearchStore } from '@/services';
 import { mockMarketIndex, mockStocks } from '@/services/mockData';
 import { watchlistStore } from '@/services/watchlist';
-import { Spacing } from '@/constants';
+import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
+import type { Stock } from '@/types';
+
+type SortKey = 'name' | 'price' | 'change';
+
+const SORT_OPTIONS = [
+  { key: 'name' as const, label: 'Name' },
+  { key: 'price' as const, label: 'Price' },
+  { key: 'change' as const, label: 'Change' },
+];
 
 function sectorOf(stockId: string): string {
   const map: Record<string, string> = {
@@ -35,12 +44,18 @@ export default function MarketScreen() {
   const [watchlist, setWatchlist] = useState<string[]>([]);
   const [stocks, setStocks] = useState(mockStocks);
   const [refreshing, setRefreshing] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>('name');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [recent, setRecent] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
       watchlistStore.get().then((saved) => {
         if (active) setWatchlist(saved);
+      });
+      recentSearchStore.get().then((saved) => {
+        if (active) setRecent(saved);
       });
       return () => {
         active = false;
@@ -63,18 +78,49 @@ export default function MarketScreen() {
         (s) => s.name.toLowerCase().includes(q) || s.symbol.toLowerCase().includes(q),
       );
     }
-    return list;
-  }, [query, sector, showWatchlist, watchlist, stocks]);
+
+    const sorted = [...list];
+    if (sortKey === 'name') {
+      sorted.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortKey === 'price') {
+      sorted.sort((a, b) => a.price - b.price);
+    } else {
+      sorted.sort((a, b) => a.changePercent - b.changePercent);
+    }
+    if (sortDir === 'desc') sorted.reverse();
+    return sorted;
+  }, [query, sector, showWatchlist, watchlist, stocks, sortKey, sortDir]);
+
+  const handleSelectSort = (key: SortKey) => {
+    if (key === sortKey) {
+      setSortDir((current) => (current === 'asc' ? 'desc' : 'asc'));
+      return;
+    }
+    setSortKey(key);
+    setSortDir(key === 'name' ? 'asc' : 'desc');
+  };
+
+  const handleOpenStock = (stock: Stock) => {
+    void recentSearchStore.add(stock.symbol).then(setRecent);
+    router.push({ pathname: '/stock/[stockId]', params: { stockId: stock.id } });
+  };
+
+  const handleClearRecent = async () => {
+    await recentSearchStore.clear();
+    setRecent([]);
+  };
 
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      const [nextStocks, savedWatchlist] = await Promise.all([
+      const [nextStocks, savedWatchlist, savedRecent] = await Promise.all([
         api.getStocks(),
         watchlistStore.get(),
+        recentSearchStore.get(),
       ]);
       setStocks(nextStocks);
       setWatchlist(savedWatchlist);
+      setRecent(savedRecent);
     } finally {
       setRefreshing(false);
     }
@@ -123,7 +169,44 @@ export default function MarketScreen() {
           </Card>
 
           <View style={styles.controls}>
-            <StockSearchBar value={query} onChangeText={setQuery} />
+            <StockSearchBar value={query} onChangeText={setQuery} onClear={() => setQuery('')} />
+
+            {query.trim().length === 0 && recent.length > 0 ? (
+              <View style={styles.recentWrap}>
+                <View style={styles.recentHeader}>
+                  <Text style={styles.recentLabel}>Recent searches</Text>
+                  <Pressable
+                    onPress={handleClearRecent}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear recent searches"
+                    hitSlop={6}
+                  >
+                    <Text style={styles.recentClear}>Clear</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.recentChips}>
+                  {recent.map((term) => (
+                    <Pressable
+                      key={term}
+                      onPress={() => setQuery(term)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Search ${term}`}
+                      style={({ pressed }) => [styles.recentChip, pressed && styles.pressed]}
+                    >
+                      <Text style={styles.recentChipText}>{term}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            <MarketSortChips
+              options={SORT_OPTIONS}
+              active={sortKey}
+              direction={sortDir}
+              onSelect={handleSelectSort}
+            />
+
             <SectorFilterChips sectors={sectors} active={sector} onSelect={setSector} />
             <View style={styles.toggleRow}>
               <Pressable
@@ -164,9 +247,7 @@ export default function MarketScreen() {
                 <StockRow
                   key={stock.id}
                   stock={stock}
-                  onPress={() =>
-                    router.push({ pathname: '/stock/[stockId]', params: { stockId: stock.id } })
-                  }
+                  onPress={() => handleOpenStock(stock)}
                 />
               ))
             )}
@@ -238,6 +319,47 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   controls: {
     gap: Spacing.md,
     marginBottom: Spacing.md,
+  },
+  recentWrap: {
+    gap: Spacing.sm - 2,
+  },
+  recentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  recentLabel: {
+    ...typography.labelSmall,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.text.muted,
+  },
+  recentClear: {
+    ...typography.link,
+    fontSize: 12,
+    lineHeight: 16,
+  },
+  recentChips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  recentChip: {
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: colors.border.light,
+    backgroundColor: colors.surface.subtle,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+  },
+  recentChipText: {
+    ...typography.label,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.text.secondary,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   toggleRow: {
     flexDirection: 'row',

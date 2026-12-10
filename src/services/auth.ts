@@ -49,6 +49,7 @@ function toSessionUser(account: RegisteredAccount): User {
     fullName: account.fullName,
     email: account.email,
     accountNumber: account.accountNumber,
+    phone: account.phone || undefined,
   };
 }
 
@@ -150,7 +151,49 @@ export const auth = {
       email: normalizeEmail(user.email),
       accountNumber:
         typeof user.accountNumber === 'string' ? user.accountNumber : accountNumberForEmail(user.email),
+      phone: typeof user.phone === 'string' && user.phone.trim() ? user.phone.trim() : undefined,
     };
+  },
+
+  async updateProfile(fullName: string, phone: string): Promise<AuthResult> {
+    await delay(LATENCY_MS);
+
+    const name = fullName.trim();
+    const trimmedPhone = phone.trim();
+    if (!name) {
+      return { success: false, message: 'Please enter your full name.' };
+    }
+
+    const current = await storage.get<User | null>(SESSION_KEY, null);
+    if (!current || typeof current !== 'object' || typeof current.email !== 'string') {
+      return { success: false, message: 'Your session has expired. Please sign in again.' };
+    }
+
+    const email = normalizeEmail(current.email);
+    const nextUser: User = {
+      ...current,
+      fullName: name,
+      email,
+      phone: trimmedPhone || undefined,
+    };
+
+    await saveSession(nextUser);
+
+    // Keep a registered account in sync so the new name/phone survive
+    // signing out and back in. Demo accounts only have a session record.
+    const accounts = await readAccounts();
+    const matchIndex = accounts.findIndex((account) => normalizeEmail(account.email) === email);
+    if (matchIndex >= 0) {
+      const nextAccounts = [...accounts];
+      nextAccounts[matchIndex] = {
+        ...nextAccounts[matchIndex],
+        fullName: name,
+        phone: trimmedPhone,
+      };
+      await storage.set(ACCOUNTS_KEY, nextAccounts);
+    }
+
+    return { success: true, message: 'Profile updated.' };
   },
 
   async getRememberedEmail(): Promise<string | null> {

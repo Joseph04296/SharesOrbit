@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TextInput, Pressable } from 'react-native';
-import { Search } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Search, X } from 'lucide-react-native';
 import { Radius } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Stock } from '@/types';
@@ -56,9 +56,11 @@ export function StockRow({ stock, onPress }: StockRowProps) {
 export function StockSearchBar({
   value,
   onChangeText,
+  onClear,
 }: {
   value: string;
   onChangeText: (t: string) => void;
+  onClear?: () => void;
 }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useTheme();
@@ -72,7 +74,68 @@ export function StockSearchBar({
         placeholder="Search listed companies"
         placeholderTextColor={colors.text.muted}
         accessibilityLabel="Search listed companies"
+        returnKeyType="search"
+        autoCorrect={false}
       />
+      {value.length > 0 ? (
+        <Pressable
+          onPress={() => {
+            onChangeText('');
+            onClear?.();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+          hitSlop={8}
+          style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.6 }]}
+        >
+          <X size={14} color={colors.text.muted} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export interface MarketSortOption {
+  key: 'name' | 'price' | 'change';
+  label: string;
+}
+
+export function MarketSortChips({
+  options,
+  active,
+  direction,
+  onSelect,
+}: {
+  options: MarketSortOption[];
+  active: MarketSortOption['key'];
+  direction: 'asc' | 'desc';
+  onSelect: (key: MarketSortOption['key']) => void;
+}) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useTheme();
+  return (
+    <View style={styles.sortRow}>
+      <Text style={styles.sortLabel}>Sort</Text>
+      {options.map((option) => {
+        const isActive = active === option.key;
+        const Arrow = direction === 'asc' ? ArrowUp : ArrowDown;
+        return (
+          <Pressable
+            key={option.key}
+            onPress={() => onSelect(option.key)}
+            accessibilityRole="button"
+            accessibilityLabel={`Sort by ${option.label}${isActive ? `, ${direction === 'asc' ? 'ascending' : 'descending'}` : ''}`}
+            style={[styles.sortChip, isActive && styles.sortChipActive]}
+          >
+            <Text style={[styles.sortChipText, isActive && styles.sortChipTextActive]}>
+              {option.label}
+            </Text>
+            {isActive ? (
+              <Arrow size={12} color={colors.accent.onMint} strokeWidth={2.5} />
+            ) : null}
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -171,6 +234,51 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     ...typography.body,
     fontSize: 14,
     lineHeight: 20,
+  },
+  clearButton: {
+    width: 20,
+    height: 20,
+    borderRadius: Radius.full,
+    backgroundColor: colors.surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sortRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  sortLabel: {
+    ...typography.labelSmall,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.text.muted,
+    marginRight: 2,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    borderColor: colors.border.default,
+    paddingVertical: 5,
+    paddingHorizontal: 12,
+    backgroundColor: colors.surface.card,
+  },
+  sortChipActive: {
+    backgroundColor: colors.secondary[700],
+    borderColor: colors.secondary[700],
+  },
+  sortChipText: {
+    ...typography.label,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.text.secondary,
+  },
+  sortChipTextActive: {
+    color: colors.accent.onMint,
   },
   chipsRow: {
     flexDirection: 'row',

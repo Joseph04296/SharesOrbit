@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowUpDown, Search } from 'lucide-react-native';
+import { ArrowUpDown, Search, X } from 'lucide-react-native';
 
 import { Card, ContentContainer, EmptyState, SectionHeader } from '@/components';
 import { DemoBadge, PortfolioAllocation } from '@/components/dashboard';
@@ -219,6 +219,17 @@ export default function PortfolioScreen() {
                   placeholderTextColor={colors.text.muted}
                   accessibilityLabel="Search holdings"
                 />
+                {query.length > 0 ? (
+                  <Pressable
+                    onPress={() => setQuery('')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear search"
+                    hitSlop={8}
+                    style={({ pressed }) => [styles.searchClear, pressed && styles.pressed]}
+                  >
+                    <X size={14} color={colors.text.muted} />
+                  </Pressable>
+                ) : null}
               </View>
 
               <View style={styles.controlsRow}>
@@ -413,6 +424,14 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     fontSize: 14,
     lineHeight: 20,
     color: colors.text.primary,
+  },
+  searchClear: {
+    width: 20,
+    height: 20,
+    borderRadius: Radius.full,
+    backgroundColor: colors.surface.subtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   controlsRow: {
     gap: Spacing.sm,

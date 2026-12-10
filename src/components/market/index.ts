@@ -1,1 +1,2 @@
-export { StockRow, StockSearchBar, SectorFilterChips } from './StockRow';
+export { StockRow, StockSearchBar, SectorFilterChips, MarketSortChips } from './StockRow';
+export type { MarketSortOption } from './StockRow';
