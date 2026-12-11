@@ -230,7 +230,7 @@ export default function ProfileScreen() {
           </Pressable>
 
           <Text style={styles.footnote}>
-            Demonstration account. Account details are sample data only.
+            Account details are sample data only.
           </Text>
         </ContentContainer>
       </ScrollView>

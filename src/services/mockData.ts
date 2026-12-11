@@ -21,7 +21,7 @@ export const mockStocks: Stock[] = [
     name: 'National Bank of Malawi',
     price: 7250,
     change: 125,
-    changePercent: 1.76,
+    changePercent: 1.75,
     currency: 'MWK',
   },
   {
@@ -39,7 +39,7 @@ export const mockStocks: Stock[] = [
     name: 'Sunbird Tourism',
     price: 1180,
     change: 35,
-    changePercent: 3.05,
+    changePercent: 3.06,
     currency: 'MWK',
   },
   {
@@ -90,7 +90,7 @@ export const mockStocks: Stock[] = [
 ];
 
 export const mockMarketIndex: MarketIndex = {
-  name: 'MSE All-Share (Demo)',
+  name: 'MSE All-Share',
   value: 12480.5,
   change: 92.3,
   changePercent: 0.74,
@@ -268,36 +268,134 @@ export const mockPortfolio: PortfolioHolding[] = [
   },
 ];
 
-function seededPoints(base: number, drift: number, noise: number, count: number, endDate: string): PerformancePoint[] {
+/**
+ * Generates a calm, realistic series ending at `endDate`.
+ *
+ * Layering high-frequency noise on every sample reads as a sawtooth, so this
+ * curve instead combines a few slow market waves. The waves taper to zero at
+ * both ends, which means the series starts exactly at `base` and finishes at
+ * `base + drift` — no artificial spike at the latest close.
+ */
+function seededPoints(
+  base: number,
+  drift: number,
+  noise: number,
+  count: number,
+  endDate: string,
+  changePercent = 0,
+): PerformancePoint[] {
   const end = new Date(endDate).getTime();
   const day = 24 * 60 * 60 * 1000;
-  const points: PerformancePoint[] = [];
-  let value = base;
+  const span = Math.max(1, count - 1);
+  const values: number[] = [];
+
   for (let i = count - 1; i >= 0; i--) {
-    const wobble = Math.sin(i * 2.7) * noise + Math.cos(i * 1.3) * noise * 0.6;
-    points.push({
-      date: new Date(end - i * day).toISOString(),
-      value: Math.round(value + wobble),
-    });
-    value += drift / count;
+    const progress = (span - i) / span;
+    const window = Math.sin(Math.PI * progress);
+    const wave =
+      Math.sin(progress * Math.PI * 2.2) * 0.55 +
+      Math.sin(progress * Math.PI * 5.1 + 0.8) * 0.25 +
+      Math.sin(progress * Math.PI * 11 + 2.1) * 0.12;
+    values.push(base + drift * progress + wave * window * noise);
   }
-  return points;
+
+  // Ease the last few closes toward the previous close implied by
+  // `changePercent`, so the final day moves by exactly that percentage
+  // (matching the change pill) without a sudden step that would read as a
+  // spike in the weekly/monthly charts.
+  const lastValue = values[values.length - 1];
+  const lastIndex = values.length - 1;
+  const plateau = lastValue / (1 + changePercent / 100);
+  const dayChange = lastValue - plateau;
+  const blendDays = Math.min(8, lastIndex - 1);
+  if (blendDays > 1) {
+    const endIndex = lastIndex - 1;
+    const startIndex = endIndex - blendDays;
+    const start = values[startIndex];
+    const prior = values[startIndex - 1] ?? start - drift / span;
+    const slopeStart = start - prior;
+
+    for (let step = 1; step <= blendDays; step++) {
+      const t = step / blendDays;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      values[startIndex + step] =
+        (2 * t3 - 3 * t2 + 1) * start +
+        (t3 - 2 * t2 + t) * slopeStart * blendDays +
+        (-2 * t3 + 3 * t2) * plateau +
+        (t3 - t2) * dayChange * blendDays;
+    }
+  }
+
+  return values.map((value, i) => ({
+    date: new Date(end - (lastIndex - i) * day).toISOString(),
+    value,
+  }));
 }
 
 const YEAR_END = '2026-11-24T17:00:00Z';
 
-export const mockPortfolioHistory: PerformancePoint[] = seededPoints(
+/**
+ * Adds half-hourly samples for the most recent trading day so the 1D interval
+ * has an intraday shape instead of one straight segment between two closes.
+ *
+ * `previous.value` is the close before the latest one. `seededPoints` shapes
+ * that final daily move to the change the UI shows elsewhere, so the 1D line
+ * and the percentage above the chart agree. The curve meets both closes
+ * exactly and settles toward the close, so the line stays calm instead of
+ * snapping up and down.
+ */
+function withIntradayTail(points: PerformancePoint[], noise: number): PerformancePoint[] {
+  if (points.length < 2) return points;
+
+  const last = points[points.length - 1];
+  const previous = points[points.length - 2];
+  const end = new Date(last.date).getTime();
+  const step = 30 * 60 * 1000;
+  const samples = 48; // 24 hours of half-hourly ticks, ending at the last close
+  const amplitude = Math.max(1, noise * 0.3);
+  const tail: PerformancePoint[] = [];
+
+  for (let i = samples - 1; i >= 0; i--) {
+    const progress = (samples - 1 - i) / (samples - 1);
+    const mid = previous.value + (last.value - previous.value) * progress;
+    const window = Math.sin(Math.PI * progress);
+    const wave =
+      Math.sin(progress * Math.PI * 2) * 0.65 +
+      Math.sin(progress * Math.PI * 4 + 0.9) * 0.25;
+    tail.push({
+      date: new Date(end - i * step).toISOString(),
+      value: mid + wave * window * amplitude,
+    });
+  }
+
+  return [...points.slice(0, -1), ...tail];
+}
+
+/** Daily closes plus an intraday tail, so the 1D view has real shape. */
+function dailyHistory(
+  base: number,
+  drift: number,
+  noise: number,
+  count: number,
+  changePercent = 0,
+): PerformancePoint[] {
+  const points = seededPoints(base, drift, noise, count, YEAR_END, changePercent);
+  return withIntradayTail(points, noise);
+}
+
+export const mockPortfolioHistory: PerformancePoint[] = dailyHistory(
   10800000,
   1650000,
   55000,
   365,
-  YEAR_END,
+  0.93,
 );
 
 export const mockHoldingHistory: Record<string, PerformancePoint[]> = {
-  'stk-001': seededPoints(3300000, 225000, 22000, 180, YEAR_END),
-  'stk-003': seededPoints(1900000, 500000, 30000, 180, YEAR_END),
-  'stk-002': seededPoints(1150000, -60000, 26000, 180, YEAR_END),
+  'stk-001': dailyHistory(3300000, 225000, 22000, 180, 1.75),
+  'stk-003': dailyHistory(1900000, 500000, 30000, 180, 3.06),
+  'stk-002': dailyHistory(1150000, -60000, 26000, 180, -1.71),
 };
 
 export const mockDividends: DividendPayment[] = [
@@ -420,12 +518,12 @@ export const mockInstrumentInfo: Record<string, InstrumentInfo> = {
 export const mockWatchlist: string[] = ['stk-001', 'stk-004', 'stk-006'];
 
 export const mockStockHistories: Record<string, PerformancePoint[]> = {
-  'stk-001': seededPoints(6500, 750, 140, 180, YEAR_END),
-  'stk-002': seededPoints(3800, -350, 120, 180, YEAR_END),
-  'stk-003': seededPoints(980, 200, 45, 180, YEAR_END),
-  'stk-004': seededPoints(11800, 1180, 260, 180, YEAR_END),
-  'stk-005': seededPoints(1550, 190, 40, 180, YEAR_END),
-  'stk-006': seededPoints(2400, 160, 55, 180, YEAR_END),
-  'stk-007': seededPoints(420, 55, 14, 180, YEAR_END),
-  'stk-008': seededPoints(75, 8, 2, 180, YEAR_END),
+  'stk-001': dailyHistory(6500, 750, 140, 180, 1.75),
+  'stk-002': dailyHistory(3800, -350, 120, 180, -1.71),
+  'stk-003': dailyHistory(980, 200, 45, 180, 3.06),
+  'stk-004': dailyHistory(11800, 1180, 260, 180, 0),
+  'stk-005': dailyHistory(1550, 190, 40, 180, 1.16),
+  'stk-006': dailyHistory(2400, 160, 55, 180, 1.85),
+  'stk-007': dailyHistory(420, 55, 14, 180, 2.35),
+  'stk-008': dailyHistory(75, 8, 2, 180, 1.86),
 };

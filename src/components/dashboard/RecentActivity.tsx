@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ArrowDownLeft, ArrowUpRight, FileText } from 'lucide-react-native';
 import { Card } from '@/components';
-import { DemoBadge } from './DemoBadge';
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { Activity } from '@/types';
@@ -18,7 +17,6 @@ export function RecentActivity({ activities }: RecentActivityProps) {
     <Card style={styles.card}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>Recent activity</Text>
-        <DemoBadge />
       </View>
       {activities.map((item, index) => (
         <View key={item.id} style={[styles.row, index === 0 && styles.rowFirst]}>

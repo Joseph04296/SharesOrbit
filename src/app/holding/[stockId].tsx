@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { ChevronLeft, ArrowUpRight, ArrowDownLeft, Coins } from 'lucide-react-native';
 import { Card, ContentContainer } from '@/components';
-import { DemoBadge } from '@/components/dashboard';
 import { PerformanceChart, StatGrid } from '@/components/portfolio';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
 import {
@@ -26,7 +25,7 @@ export default function HoldingDetailsScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
-  const [period, setPeriod] = useState<PortfolioPeriod>('1Y');
+  const [period, setPeriod] = useState<PortfolioPeriod>('1D');
 
   const holding = mockPortfolio.find((h) => h.stockId === stockId);
   const stock = mockStocks.find((s) => s.id === stockId);
@@ -76,9 +75,8 @@ export default function HoldingDetailsScreen() {
           <CompanyLogo name={holding.name} symbol={holding.symbol} size={48} />
           <View style={styles.headerInfo}>
             <Text style={styles.company}>{holding.name}</Text>
-            <Text style={styles.ticker}>{holding.symbol} · MSE (Demo)</Text>
+            <Text style={styles.ticker}>{holding.symbol} · MSE</Text>
           </View>
-          <DemoBadge />
         </View>
 
         <Card style={styles.valueCard}>
@@ -191,7 +189,7 @@ export default function HoldingDetailsScreen() {
         </Card>
 
           <Text style={styles.footnote}>
-            All figures on this screen are illustrative demonstration data.
+            All figures on this screen are illustrative.
           </Text>
         </ContentContainer>
       </ScrollView>

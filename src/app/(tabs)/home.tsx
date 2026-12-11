@@ -27,7 +27,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { dashboardService } from '@/services/dashboard';
 import { notificationStore } from '@/services';
-import { mockUser } from '@/services/mockData';
+import { mockUser, mockStockHistories } from '@/services/mockData';
 import { formatMwk } from '@/utils/format';
 import type { PortfolioHolding, Stock } from '@/types';
 
@@ -39,13 +39,23 @@ function getGreeting(date = new Date()) {
 }
 
 function buildSparkline(changePercent: number, positive: boolean) {
-  // Deterministic illustrative shape from the current movement direction.
+  // Deterministic fallback shape for holdings without price history. A slow
+  // tapered wave avoids the sawtooth look of alternating up/down samples.
   const base = 100;
-  const drift = positive ? 1 : -1;
-  const magnitude = Math.max(0.6, Math.min(3.2, Math.abs(changePercent) / 2));
-  return [0, 0.4, 0.2, 0.9, 0.7, 1.3, 1.1, 1.8].map((step, i) =>
-    base + drift * step * magnitude + (i % 2 === 0 ? 0.4 : -0.25)
-  );
+  const magnitude =
+    (positive ? 1 : -1) * Math.max(0.6, Math.min(3.2, Math.abs(changePercent) / 2));
+  return [0, 0.12, 0.26, 0.38, 0.52, 0.66, 0.8, 1].map((progress) => {
+    const window = Math.sin(Math.PI * progress);
+    return base + magnitude * progress + Math.sin(progress * Math.PI * 2.2) * window * magnitude * 0.18;
+  });
+}
+
+/** The last 24 hours of half-hourly closes, used for the card's 1D trend. */
+function intradayValues(stockId?: string) {
+  if (!stockId) return undefined;
+  const history = mockStockHistories[stockId];
+  if (!history || history.length < 2) return undefined;
+  return history.slice(-48).map((point) => point.value);
 }
 
 function Reveal({
@@ -89,6 +99,7 @@ function PortfolioHoldingCard({
   holding,
   price,
   changePercent,
+  values,
   onPress,
   reduceMotion,
   width,
@@ -96,6 +107,7 @@ function PortfolioHoldingCard({
   holding: PortfolioHolding;
   price: number;
   changePercent: number;
+  values?: number[];
   onPress: () => void;
   reduceMotion: boolean;
   width: number;
@@ -104,7 +116,10 @@ function PortfolioHoldingCard({
   const { colors } = useTheme();
   const [scale] = useState(() => new Animated.Value(1));
   const positive = changePercent >= 0;
-  const spark = useMemo(() => buildSparkline(changePercent, positive), [changePercent, positive]);
+  const spark = useMemo(
+    () => (values && values.length > 1 ? values : buildSparkline(changePercent, positive)),
+    [values, changePercent, positive],
+  );
 
   return (
     <Pressable
@@ -180,7 +195,12 @@ export default function HomeScreen() {
   const reduceMotion = useReducedMotion();
   const { user } = useCurrentUser();
   const displayUser = user ?? mockUser;
-  const cardWidth = Math.min(280, (screenWidth - Spacing.md * 2 - Spacing.md) / 2 + 24);
+  // Two cards must sit side by side without clipping: split the row width
+  // (screen minus the screen gutters) between two cards and their gap.
+  const cardWidth = Math.min(
+    280,
+    Math.floor((screenWidth - Spacing.md * 2 - Spacing.md) / 2),
+  );
 
   const summary = useAsyncData(() => dashboardService.getPortfolioSummary());
   const watchlist = useAsyncData(() => dashboardService.getWatchlist());
@@ -329,6 +349,7 @@ export default function HomeScreen() {
                       holding={holding}
                       price={stock?.price ?? holding.currentPrice}
                       changePercent={stock?.changePercent ?? 0}
+                      values={intradayValues(holding.stockId)}
                       reduceMotion={reduceMotion}
                       width={cardWidth}
                       onPress={() => router.push({ pathname: '/holding/[stockId]', params: { stockId: holding.id } })}
@@ -417,7 +438,7 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   holdingName: { ...typography.caption, marginTop: 2 },
   holdingPrice: { ...typography.valueMedium, marginTop: Spacing.md, paddingHorizontal: Spacing.md },
   holdingChange: { ...typography.change, fontSize: 13, lineHeight: 18, marginTop: 4, paddingHorizontal: Spacing.md },
-  holdingChartWrap: { marginTop: 'auto', paddingTop: Spacing.md },
+  holdingChartWrap: { marginTop: 'auto', paddingTop: Spacing.sm },
   watchRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: Spacing.md, gap: Spacing.sm + 2 },
   watchInfo: { flex: 1 },
   watchTicker: { ...typography.valueSmall },

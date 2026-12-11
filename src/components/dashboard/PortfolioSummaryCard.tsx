@@ -7,7 +7,6 @@ import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
 import { PortfolioSummary } from '@/types';
-import { DemoBadge } from './DemoBadge';
 
 interface PortfolioSummaryCardProps {
   summary: PortfolioSummary;
@@ -56,7 +55,6 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
       <View style={styles.headerRow}>
         <Text style={styles.sectionLabel}>TOTAL PORTFOLIO VALUE</Text>
         <View style={styles.headerRight}>
-          <DemoBadge />
           <Pressable
             onPress={() => setHidden((v) => !v)}
             accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}

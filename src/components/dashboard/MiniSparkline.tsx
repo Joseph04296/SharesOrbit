@@ -3,6 +3,7 @@ import { Animated, Easing } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
+import { smoothPath } from '@/utils/chartPath';
 
 interface MiniSparklineProps {
   values: number[];
@@ -53,9 +54,7 @@ export function MiniSparkline({
       const y = padTop + (1 - (v - min) / range) * (height - padTop - padBottom);
       return { x, y };
     });
-    const line = pts
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-      .join(' ');
+    const line = smoothPath(pts);
     const last = pts[pts.length - 1];
     const first = pts[0];
     const area = `${line} L ${last.x.toFixed(1)} ${height.toFixed(1)} L ${first.x.toFixed(1)} ${height.toFixed(1)} Z`;

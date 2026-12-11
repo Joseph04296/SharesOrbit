@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowUpDown, Search, X } from 'lucide-react-native';
 
 import { Card, ContentContainer, EmptyState, SectionHeader } from '@/components';
-import { DemoBadge, PortfolioAllocation } from '@/components/dashboard';
+import { PortfolioAllocation } from '@/components/dashboard';
 import {
   HoldingRow,
   OrdersPanel,
@@ -23,7 +23,7 @@ import {
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatMwk } from '@/utils/format';
-import { PortfolioHolding } from '@/types';
+import { PortfolioHolding, PortfolioPeriod } from '@/types';
 
 type SortKey = 'name' | 'value' | 'performance';
 type SortDir = 'asc' | 'desc';
@@ -60,6 +60,7 @@ export default function PortfolioScreen() {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [holdings, setHoldings] = useState(mockPortfolio);
   const [refreshing, setRefreshing] = useState(false);
+  const [period, setPeriod] = useState<PortfolioPeriod>('1D');
 
   const activeTab: PortfolioTab =
     tab === 'transactions' || tab === 'orders' ? tab : 'holdings';
@@ -161,7 +162,6 @@ export default function PortfolioScreen() {
               <View style={styles.overviewBlock}>
                 <View style={styles.overviewHeader}>
                   <Text style={styles.overviewLabel}>TOTAL PORTFOLIO VALUE</Text>
-                  <DemoBadge />
                 </View>
                 <Text style={styles.overviewValue}>{formatMwk(totalValue)}</Text>
                 <Text
@@ -175,7 +175,11 @@ export default function PortfolioScreen() {
                   {totalGainPct.toFixed(1)}%) all time
                 </Text>
                 <View style={styles.chartWrap}>
-                  <PerformanceChart history={mockPortfolioHistory} period="1Y" showPeriodSelector={false} />
+                  <PerformanceChart
+                    history={mockPortfolioHistory}
+                    period={period}
+                    onPeriodChange={setPeriod}
+                  />
                 </View>
               </View>
 
@@ -205,7 +209,6 @@ export default function PortfolioScreen() {
 
               <SectionHeader
                 title="My holdings"
-                right={<DemoBadge />}
                 style={styles.sectionHeader}
               />
 
@@ -299,7 +302,7 @@ export default function PortfolioScreen() {
               </Card>
 
               <Text style={styles.footnote}>
-                Illustrative demonstration data. Actual holdings and valuations will come from
+                Illustrative data. Actual holdings and valuations will come from
                 your broker once the platform is connected.
               </Text>
             </>

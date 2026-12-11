@@ -104,7 +104,7 @@ export const auth = {
     if (!isDemo && !isRegistered) {
       return {
         success: false,
-        message: `Incorrect email or password. Try ${DEMO_EMAIL} / ${DEMO_PASSWORD}.`,
+        message: 'Incorrect email or password.',
       };
     }
 

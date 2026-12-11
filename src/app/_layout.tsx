@@ -7,20 +7,9 @@ import {
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import {
-  Manrope_400Regular,
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-} from '@expo-google-fonts/manrope';
-import {
-  Sora_400Regular,
-  Sora_500Medium,
-  Sora_600SemiBold,
-  Sora_700Bold,
-} from '@expo-google-fonts/sora';
 import * as SplashScreen from 'expo-splash-screen';
 
+import { satoshiFonts } from '@/constants';
 import { ThemeProvider, useTheme } from '@/theme';
 
 const MIN_SPLASH_MS = 2500;
@@ -39,16 +28,7 @@ export default function RootLayout() {
 function RootLayoutContent() {
   const { scheme, colors } = useTheme();
 
-  const [fontsLoaded, fontError] = useFonts({
-    Manrope_400Regular,
-    Manrope_500Medium,
-    Manrope_600SemiBold,
-    Manrope_700Bold,
-    Sora_400Regular,
-    Sora_500Medium,
-    Sora_600SemiBold,
-    Sora_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts(satoshiFonts);
 
   // Always show the native splash for at least MIN_SPLASH_MS.
   useEffect(() => {

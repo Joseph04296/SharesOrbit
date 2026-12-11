@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import { Card, ContentContainer, EmptyState } from '@/components';
-import { DemoBadge } from '@/components/dashboard';
 import { MarketSortChips, SectorFilterChips, StockRow, StockSearchBar } from '@/components/market';
 import { api, recentSearchStore } from '@/services';
 import { mockMarketIndex, mockStocks } from '@/services/mockData';
@@ -143,7 +142,6 @@ export default function MarketScreen() {
         <ContentContainer>
           <View style={styles.headerRow}>
             <Text style={styles.title}>Market Watch</Text>
-            <DemoBadge />
           </View>
           <Text style={styles.subtitle}>
             Explore companies listed on the Malawi Stock Exchange.
@@ -254,7 +252,7 @@ export default function MarketScreen() {
           </Card>
 
           <Text style={styles.footnote}>
-            All prices and market figures on this screen are illustrative demonstration data
+            All prices and market figures on this screen are illustrative
             and do not represent live Malawi Stock Exchange information.
           </Text>
         </ContentContainer>

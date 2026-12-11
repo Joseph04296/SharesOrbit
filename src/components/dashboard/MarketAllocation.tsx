@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { DemoBadge } from './DemoBadge';
 import { Spacing } from '@/constants';
 import { useThemeStyles, type ThemeTokens } from '@/theme';
 import { AllocationSlice } from '@/types';
@@ -50,7 +49,6 @@ export function PortfolioAllocation({ allocation }: PortfolioAllocationProps) {
     <View style={styles.section}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>Asset allocation</Text>
-        <DemoBadge />
       </View>
       <View style={styles.body}>
         <Svg width={PIE_SIZE} height={PIE_SIZE}>

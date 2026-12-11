@@ -799,7 +799,7 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   eyebrowDot: { width: 6, height: 6, borderRadius: 3 },
   eyebrow: { ...typography.labelSmall, fontSize: 11, lineHeight: 14, letterSpacing: 1.4 },
   stepLabel: { marginLeft: 'auto', ...typography.labelSmall, letterSpacing: 0.4, color: colors.text.muted },
-  title: { ...typography.screenTitle, fontSize: 30, lineHeight: 36 },
+  title: { ...typography.screenTitle, fontSize: 24, lineHeight: 30 },
   subtitle: { ...typography.body, fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: Spacing.lg },
 
   segment: {

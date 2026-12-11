@@ -78,12 +78,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [mode, scheme, setMode]);
 
   // Keep native surfaces (keyboard, alerts, root view) in sync with the app.
+  // React Native Web's Appearance has no setColorScheme, so guard the call.
   useEffect(() => {
-    Appearance.setColorScheme(mode === 'system' ? 'auto' : mode);
+    const setter = (Appearance as typeof Appearance & {
+      setColorScheme?: (colorScheme: 'light' | 'dark' | 'auto' | null) => void;
+    }).setColorScheme;
+    if (typeof setter === 'function') {
+      setter.call(Appearance, mode === 'system' ? 'auto' : mode);
+    }
   }, [mode]);
 
   useEffect(() => {
-    void SystemUI.setBackgroundColorAsync(value.colors.background.main);
+    void SystemUI.setBackgroundColorAsync(value.colors.background.main).catch(() => {});
   }, [value.colors.background.main]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

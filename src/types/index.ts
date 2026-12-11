@@ -102,7 +102,7 @@ export interface PerformancePoint {
   value: number;
 }
 
-export type PortfolioPeriod = '1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL';
+export type PortfolioPeriod = '1D' | '1W' | '1M' | '3M' | '1Y' | 'ALL';
 
 export interface DividendPayment {
   id: string;

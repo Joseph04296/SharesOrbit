@@ -207,7 +207,7 @@ export function OrdersPanel() {
       )}
 
       <Text style={styles.footnote}>
-        Illustrative demonstration instructions. SharesOrbit does not execute trades; all
+        Illustrative instructions. SharesOrbit does not execute trades; all
         transactions are handled by your licensed stockbroker.
       </Text>
     </View>

@@ -5,26 +5,32 @@ import type { ThemeColors } from './Colors';
 /**
  * SharesOrbit type system.
  *
- * Two families only:
- *   Sora    — screen headings, section titles and prominent short headings.
- *   Manrope — body copy, financial values, prices, labels, buttons,
- *             navigation and all supporting information.
+ * One family only: Satoshi, in three weights (400 / 500 / 700). Satoshi has no
+ * 600 cut, so "semibold" styles map to Bold — at these sizes it reads as a
+ * confident UI weight rather than heavy display type.
  *
- * Font keys must match the keys passed to `useFonts` in `src/app/_layout.tsx`.
- * Only the 400/500/600/700 weights are bundled.
+ * Scale:
+ *   Heading 1 — 24 px
+ *   Title     — 16 px
+ *   Body      — 14 px
+ *
+ * Font keys must match the keys passed to `useFonts` in `src/app/_layout.tsx`
+ * (see `satoshiFonts` in `./fonts.ts`).
  */
 export const FontFamily = {
-  // Manrope — primary UI + numeric type
-  regular: 'Manrope_400Regular',
-  medium: 'Manrope_500Medium',
-  semiBold: 'Manrope_600SemiBold',
-  bold: 'Manrope_700Bold',
+  // Body, labels and supporting copy
+  regular: 'Satoshi_400Regular',
+  medium: 'Satoshi_500Medium',
 
-  // Sora — headings only (used selectively)
-  heading: 'Sora_700Bold',
-  headingSemiBold: 'Sora_600SemiBold',
-  headingMedium: 'Sora_500Medium',
-  headingRegular: 'Sora_400Regular',
+  // Emphasis, values, buttons
+  semiBold: 'Satoshi_700Bold',
+  bold: 'Satoshi_700Bold',
+
+  // Headings
+  heading: 'Satoshi_700Bold',
+  headingSemiBold: 'Satoshi_700Bold',
+  headingMedium: 'Satoshi_500Medium',
+  headingRegular: 'Satoshi_400Regular',
 } as const;
 
 /**
@@ -37,36 +43,36 @@ export function createTypography(colors: ThemeColors) {
     // -------------------------------------------------------------- headings
     display: {
       fontFamily: FontFamily.heading,
-      fontSize: 34,
-      lineHeight: 41,
-      letterSpacing: -0.7,
+      fontSize: 26,
+      lineHeight: 32,
+      letterSpacing: -0.6,
       color: colors.text.primary,
     },
     h1: {
       fontFamily: FontFamily.heading,
-      fontSize: 30,
-      lineHeight: 36,
-      letterSpacing: -0.5,
+      fontSize: 24,
+      lineHeight: 30,
+      letterSpacing: -0.4,
       color: colors.text.primary,
     },
     h2: {
       fontFamily: FontFamily.heading,
-      fontSize: 24,
-      lineHeight: 30,
+      fontSize: 20,
+      lineHeight: 26,
       letterSpacing: -0.3,
       color: colors.text.primary,
     },
     h3: {
       fontFamily: FontFamily.headingSemiBold,
-      fontSize: 18,
-      lineHeight: 24,
+      fontSize: 16,
+      lineHeight: 22,
       letterSpacing: -0.2,
       color: colors.text.primary,
     },
     screenTitle: {
       fontFamily: FontFamily.heading,
-      fontSize: 26,
-      lineHeight: 32,
+      fontSize: 24,
+      lineHeight: 30,
       letterSpacing: -0.4,
       color: colors.text.primary,
     },
@@ -74,20 +80,20 @@ export function createTypography(colors: ThemeColors) {
       fontFamily: FontFamily.heading,
       fontSize: 24,
       lineHeight: 30,
-      letterSpacing: -0.3,
+      letterSpacing: -0.4,
       color: colors.text.primary,
     },
     sectionTitle: {
       fontFamily: FontFamily.headingSemiBold,
-      fontSize: 18,
-      lineHeight: 24,
+      fontSize: 16,
+      lineHeight: 22,
       letterSpacing: -0.2,
       color: colors.text.primary,
     },
     cardTitle: {
       fontFamily: FontFamily.headingSemiBold,
-      fontSize: 15,
-      lineHeight: 20,
+      fontSize: 16,
+      lineHeight: 22,
       letterSpacing: -0.1,
       color: colors.text.primary,
     },
@@ -95,8 +101,8 @@ export function createTypography(colors: ThemeColors) {
     // ------------------------------------------------------------ body & UI
     body: {
       fontFamily: FontFamily.regular,
-      fontSize: 15,
-      lineHeight: 22,
+      fontSize: 14,
+      lineHeight: 20,
       letterSpacing: 0.05,
       color: colors.text.secondary,
     },

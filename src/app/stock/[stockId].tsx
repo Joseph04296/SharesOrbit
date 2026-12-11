@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { ChevronLeft, ArrowUpRight, Star } from 'lucide-react-native';
 import { Card, ContentContainer } from '@/components';
-import { DemoBadge } from '@/components/dashboard';
 import { PerformanceChart, StatGrid } from '@/components/portfolio';
 import { CompanyLogo } from '@/components/ui/CompanyLogo';
 import {
@@ -23,7 +22,7 @@ export default function StockDetailScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const { stockId } = useLocalSearchParams<{ stockId: string }>();
-  const [period, setPeriod] = useState<PortfolioPeriod>('3M');
+  const [period, setPeriod] = useState<PortfolioPeriod>('1D');
   const [watched, setWatched] = useState(false);
 
   useEffect(() => {
@@ -104,7 +103,7 @@ export default function StockDetailScreen() {
           <CompanyLogo name={stock.name} symbol={stock.symbol} size={48} />
           <View style={styles.headerInfo}>
             <Text style={styles.company}>{stock.name}</Text>
-            <Text style={styles.ticker}>{stock.symbol} · {info.sector} · MSE (Demo)</Text>
+            <Text style={styles.ticker}>{stock.symbol} · {info.sector} · MSE</Text>
           </View>
         </View>
 
@@ -128,7 +127,6 @@ export default function StockDetailScreen() {
                 {stock.changePercent.toFixed(2)}%) today
               </Text>
             </View>
-            <DemoBadge />
           </View>
           <PerformanceChart history={history} period={period} onPeriodChange={setPeriod} />
         </Card>
@@ -155,7 +153,7 @@ export default function StockDetailScreen() {
         </Pressable>
 
           <Text style={styles.footnote}>
-            All figures on this screen are illustrative demonstration data.
+            All figures on this screen are illustrative.
           </Text>
         </ContentContainer>
       </ScrollView>

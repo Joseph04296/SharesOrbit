@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card } from '@/components';
-import { DemoBadge } from './DemoBadge';
 import { Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { MarketIndex, Stock } from '@/types';
@@ -23,7 +22,6 @@ export function MarketOverview({ index, watchlist }: MarketOverviewProps) {
       <Card style={styles.indexCard}>
         <View style={styles.indexHeader}>
           <Text style={styles.indexTitle}>{index.name}</Text>
-          <DemoBadge />
         </View>
         <View style={styles.indexRow}>
           <Text style={styles.indexValue}>

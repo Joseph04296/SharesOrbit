@@ -69,7 +69,7 @@ export default function NotificationsScreen() {
                 </Pressable>
               ) : null}
             </View>
-            <Text style={styles.subtitle}>Important updates from your demo account.</Text>
+            <Text style={styles.subtitle}>Important updates from your account.</Text>
 
             {loading ? (
               <Card style={styles.card}>

@@ -5,7 +5,6 @@ import { Stack } from 'expo-router';
 import { FileText } from 'lucide-react-native';
 
 import { Card, ContentContainer, EmptyState, ErrorState, Skeleton } from '@/components';
-import { DemoBadge } from '@/components/dashboard';
 import { api } from '@/services';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { Radius, Spacing } from '@/constants';
@@ -44,9 +43,8 @@ export default function StatementsScreen() {
           <ContentContainer>
             <View style={styles.headerRow}>
               <Text style={styles.title}>Statements</Text>
-              <DemoBadge />
             </View>
-            <Text style={styles.subtitle}>Sample account statements available for demo.</Text>
+            <Text style={styles.subtitle}>Sample account statements from your account history.</Text>
 
             {loading ? (
               <Card style={styles.card}>
