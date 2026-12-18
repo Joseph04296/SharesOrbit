@@ -7,13 +7,6 @@ export const mockUser: User = {
   accountNumber: 'MW-IL-004821',
 };
 
-export const mockPortfolioSummary: PortfolioSummary = {
-  totalValue: 12450000,
-  performancePercent: 5.8,
-  availableBalance: 850000,
-  currency: 'MWK',
-};
-
 export const mockStocks: Stock[] = [
   {
     id: 'stk-001',
@@ -269,6 +262,23 @@ export const mockPortfolio: PortfolioHolding[] = [
 ];
 
 /**
+ * Holdings are the single source of truth for what the account is worth, so
+ * the Home summary and the Portfolio screen can never drift apart. Cash is
+ * tracked separately as `availableBalance`.
+ */
+const portfolioMarketValue = mockPortfolio.reduce(
+  (total, holding) => total + holding.units * holding.currentPrice,
+  0,
+);
+
+export const mockPortfolioSummary: PortfolioSummary = {
+  totalValue: portfolioMarketValue,
+  performancePercent: 0.93,
+  availableBalance: 850000,
+  currency: 'MWK',
+};
+
+/**
  * Generates a calm, realistic series ending at `endDate`.
  *
  * Layering high-frequency noise on every sample reads as a sawtooth, so this
@@ -385,17 +395,17 @@ function dailyHistory(
 }
 
 export const mockPortfolioHistory: PerformancePoint[] = dailyHistory(
-  10800000,
-  1650000,
+  6580000,
+  440000,
   55000,
   365,
   0.93,
 );
 
 export const mockHoldingHistory: Record<string, PerformancePoint[]> = {
-  'stk-001': dailyHistory(3300000, 225000, 22000, 180, 1.75),
-  'stk-003': dailyHistory(1900000, 500000, 30000, 180, 3.06),
-  'stk-002': dailyHistory(1150000, -60000, 26000, 180, -1.71),
+  'stk-001': dailyHistory(3400000, 225000, 22000, 180, 1.75),
+  'stk-003': dailyHistory(2100000, 260000, 30000, 180, 3.06),
+  'stk-002': dailyHistory(1080000, -45000, 26000, 180, -1.71),
 };
 
 export const mockDividends: DividendPayment[] = [
@@ -523,7 +533,7 @@ export const mockStockHistories: Record<string, PerformancePoint[]> = {
   'stk-003': dailyHistory(980, 200, 45, 180, 3.06),
   'stk-004': dailyHistory(11800, 1180, 260, 180, 0),
   'stk-005': dailyHistory(1550, 190, 40, 180, 1.16),
-  'stk-006': dailyHistory(2400, 160, 55, 180, 1.85),
-  'stk-007': dailyHistory(420, 55, 14, 180, 2.35),
-  'stk-008': dailyHistory(75, 8, 2, 180, 1.86),
+  'stk-006': dailyHistory(2320, 160, 55, 180, 1.85),
+  'stk-007': dailyHistory(380, 55, 14, 180, 2.35),
+  'stk-008': dailyHistory(74, 8, 2, 180, 1.86),
 };

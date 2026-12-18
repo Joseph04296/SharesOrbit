@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
+  Alert,
   Animated,
   Easing,
   KeyboardAvoidingView,
@@ -108,6 +109,7 @@ function TradeFlow({
   const effectiveStock =
     orderType === 'sell' && !selectedHolding ? (heldStocks[0] ?? selectedStock) : selectedStock;
   const holding = holdings.find((h) => h.stockId === effectiveStock.id);
+  const canSellSelected = holdings.some((h) => h.stockId === selectedStock.id);
 
   const unitCount = Number(units);
   const pricePerShare = Number(priceText);
@@ -171,6 +173,9 @@ function TradeFlow({
   const validate = () => {
     if (!hasValidUnits) return 'Enter a whole number of shares.';
     if (!hasValidPrice) return 'Enter a valid price per share.';
+    if (orderType === 'buy' && estimatedTotal > availableBalance) {
+      return `This order costs ${formatMwk(estimatedTotal)}, above your available balance of ${formatMwk(availableBalance)}.`;
+    }
     if (orderType === 'sell' && !holding) return `You do not hold ${effectiveStock.symbol} shares.`;
     if (orderType === 'sell' && holding && unitCount > holding.units) {
       return `You only hold ${holding.units} ${effectiveStock.symbol} shares.`;
@@ -203,6 +208,7 @@ function TradeFlow({
       const order = await api.placeOrder({
         type: orderType,
         symbol: effectiveStock.symbol,
+        companyName: effectiveStock.name,
         units: unitCount,
         price: pricePerShare,
         currency: 'MWK',
@@ -399,24 +405,44 @@ function TradeFlow({
                 <View style={styles.segment}>
                   {(['buy', 'sell'] as const).map((type) => {
                     const active = orderType === type;
+                    const sellLocked = type === 'sell' && !canSellSelected;
                     const typeAccent = type === 'buy' ? colors.accent.mint : colors.accent.cyan;
                     const typeSoft = type === 'buy' ? colors.accent.mintSoft : colors.accent.cyanSoft;
                     const Icon = type === 'buy' ? ArrowUpRight : ArrowDownLeft;
                     return (
                       <Pressable
                         key={type}
-                        onPress={() => changeType(type)}
+                        onPress={() => {
+                          if (sellLocked) {
+                            Alert.alert(
+                              'No shares to sell',
+                              `You don't own any shares in ${selectedStock.name} yet. Buy shares first, then you can place a sell instruction.`,
+                            );
+                            return;
+                          }
+                          changeType(type);
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel={`${type === 'buy' ? 'Buy' : 'Sell'} instruction`}
-                        accessibilityState={{ selected: active }}
+                        accessibilityState={{ selected: active, disabled: sellLocked }}
                         style={({ pressed }) => [
                           styles.segmentItem,
                           active && { backgroundColor: typeSoft },
-                          pressed && styles.pressed,
+                          sellLocked && styles.segmentItemDisabled,
+                          pressed && !sellLocked && styles.pressed,
                         ]}
                       >
-                        <Icon size={17} color={active ? typeAccent : colors.text.muted} />
-                        <Text style={[styles.segmentText, active && { color: typeAccent }]}>
+                        <Icon
+                          size={17}
+                          color={sellLocked ? colors.text.muted : active ? typeAccent : colors.text.muted}
+                        />
+                        <Text
+                          style={[
+                            styles.segmentText,
+                            active && { color: typeAccent },
+                            sellLocked && styles.segmentTextDisabled,
+                          ]}
+                        >
                           {type === 'buy' ? 'Buy' : 'Sell'}
                         </Text>
                       </Pressable>
@@ -821,6 +847,8 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
     gap: 6,
   },
   segmentText: { ...typography.button, color: colors.text.secondary },
+  segmentItemDisabled: { opacity: 0.38 },
+  segmentTextDisabled: { color: colors.text.muted },
 
   assetCard: { padding: Spacing.lg, marginBottom: Spacing.md },
   assetHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2 },

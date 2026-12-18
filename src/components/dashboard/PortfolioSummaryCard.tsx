@@ -79,7 +79,7 @@ export function PortfolioSummaryCard({ summary }: PortfolioSummaryCardProps) {
             {summary.performancePercent.toFixed(1)}%
           </Text>
         </View>
-        <Text style={styles.performanceLabel}>this month</Text>
+        <Text style={styles.performanceLabel}>today</Text>
       </View>
     </View>
   );

@@ -12,10 +12,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { satoshiFonts } from '@/constants';
 import { ThemeProvider, useTheme } from '@/theme';
 
-const MIN_SPLASH_MS = 2500;
+// Fonts are bundled, and the theme hydrates from storage in a few milliseconds,
+// so the splash only needs to cover that hand-off. The short floor avoids a
+// one-frame flash if both resolve before the first paint.
+const MIN_SPLASH_MS = 350;
 const SPLASH_FAILSAFE_MS = 5000;
 
 SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 250, fade: true });
 
 export default function RootLayout() {
   return (
@@ -26,17 +30,20 @@ export default function RootLayout() {
 }
 
 function RootLayoutContent() {
-  const { scheme, colors } = useTheme();
+  const { scheme, colors, hydrated } = useTheme();
 
   const [fontsLoaded, fontError] = useFonts(satoshiFonts);
+  const fontsReady = fontsLoaded || Boolean(fontError);
+  const ready = fontsReady && hydrated;
 
-  // Always show the native splash for at least MIN_SPLASH_MS.
+  // Hold the splash until the theme preference is known as well as the fonts,
+  // so a light-theme user never sees a dark frame first.
   useEffect(() => {
-    if (!fontsLoaded && !fontError) return;
+    if (!ready) return;
 
     const timer = setTimeout(() => SplashScreen.hide(), MIN_SPLASH_MS);
     return () => clearTimeout(timer);
-  }, [fontsLoaded, fontError]);
+  }, [ready]);
 
   // Hard fallback: if font loading stalls, still release the splash screen.
   useEffect(() => {
@@ -44,7 +51,7 @@ function RootLayoutContent() {
     return () => clearTimeout(failsafe);
   }, []);
 
-  if (!fontsLoaded && !fontError) {
+  if (!ready) {
     return null;
   }
 

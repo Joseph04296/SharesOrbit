@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
 
 import { Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { CompanyLogo, OrderStatusBadge } from '@/components/ui';
-import { api, mockStocks } from '@/services';
+import { api, mockStocks, subscribeToOrders } from '@/services';
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
 import { formatDate, formatMwk, formatOrderRef } from '@/utils/format';
@@ -157,6 +157,8 @@ export function OrdersPanel() {
 
   useFocusEffect(loadOrders);
 
+  useEffect(() => subscribeToOrders(() => void loadOrders()), [loadOrders]);
+
   const pending = orders.filter((o) => o.status === 'pending');
   const history = orders.filter((o) => o.status !== 'pending');
 
@@ -207,8 +209,8 @@ export function OrdersPanel() {
       )}
 
       <Text style={styles.footnote}>
-        Illustrative instructions. SharesOrbit does not execute trades; all
-        transactions are handled by your licensed stockbroker.
+        Submitted instructions are reviewed by your broker. SharesOrbit does not
+        execute exchange trades.
       </Text>
     </View>
   );

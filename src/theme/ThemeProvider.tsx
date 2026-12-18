@@ -29,6 +29,8 @@ export interface ThemeTokens {
   mode: ThemeMode;
   /** The resolved scheme actually in use. */
   scheme: ThemeScheme;
+  /** False until the persisted preference has loaded from storage. */
+  hydrated: boolean;
   colors: ThemeColors;
   typography: TypographyStyles;
   shadow: ThemeShadow;
@@ -46,12 +48,19 @@ function parseMode(value: unknown): ThemeMode {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>('dark');
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     let mounted = true;
-    void storage.get<ThemeMode>(THEME_STORAGE_KEY, 'dark').then((saved) => {
-      if (mounted) setModeState(parseMode(saved));
-    });
+    void storage
+      .get<ThemeMode>(THEME_STORAGE_KEY, 'dark')
+      .then((saved) => {
+        if (mounted) setModeState(parseMode(saved));
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setHydrated(true);
+      });
     return () => {
       mounted = false;
     };
@@ -70,12 +79,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return {
       mode,
       scheme,
+      hydrated,
       colors,
       typography: createTypography(colors),
       shadow: createShadow(scheme),
       setMode,
     };
-  }, [mode, scheme, setMode]);
+  }, [mode, scheme, hydrated, setMode]);
 
   // Keep native surfaces (keyboard, alerts, root view) in sync with the app.
   // React Native Web's Appearance has no setColorScheme, so guard the call.

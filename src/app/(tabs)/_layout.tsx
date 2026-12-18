@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Home as HomeIcon,
   Briefcase,
@@ -35,6 +36,7 @@ function TabIcon({
 
 export default function TabLayout() {
   const { colors, typography } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -46,9 +48,12 @@ export default function TabLayout() {
           backgroundColor: colors.background.nav,
           borderTopColor: colors.border.light,
           borderTopWidth: 1,
-          height: 64,
+          // Keep the 64px design height for the icons + labels, then add the
+          // device's bottom inset so nothing sits under the home indicator or
+          // Android gesture bar.
+          height: 64 + insets.bottom,
           paddingTop: 8,
-          paddingBottom: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
         },
         tabBarLabelStyle: {
           ...typography.navLabel,

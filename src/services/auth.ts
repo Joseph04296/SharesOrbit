@@ -1,5 +1,8 @@
+import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
+
 import { User } from '@/types';
 import { mockUser } from './mockData';
+import { isSupabaseConfigured, supabase } from './supabase';
 import { storage } from './storage';
 
 export interface AuthResult {
@@ -43,6 +46,10 @@ function accountNumberForEmail(email: string): string {
   return `MW-IL-${String(100000 + (hash % 900000))}`;
 }
 
+function accountNumberForId(id: string): string {
+  return `MW-SO-${id.replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+}
+
 function toSessionUser(account: RegisteredAccount): User {
   return {
     id: account.id,
@@ -50,6 +57,38 @@ function toSessionUser(account: RegisteredAccount): User {
     email: account.email,
     accountNumber: account.accountNumber,
     phone: account.phone || undefined,
+  };
+}
+
+function friendlyAuthError(message: string): string {
+  if (/invalid login credentials/i.test(message)) return 'Incorrect email or password.';
+  if (/email not confirmed/i.test(message)) return 'Confirm your email before signing in.';
+  if (/user already registered/i.test(message)) {
+    return 'That email is already registered. Try signing in instead.';
+  }
+  return message;
+}
+
+async function mapSupabaseUser(authUser: SupabaseAuthUser): Promise<User> {
+  const metadata = authUser.user_metadata as { full_name?: string; phone?: string } | undefined;
+  const { data } = await supabase!
+    .from('profiles')
+    .select('full_name, email, phone')
+    .eq('id', authUser.id)
+    .maybeSingle();
+  const profile = data as { full_name: string | null; email: string | null; phone: string | null } | null;
+  const email = normalizeEmail(profile?.email ?? authUser.email ?? '');
+
+  return {
+    id: authUser.id,
+    fullName:
+      profile?.full_name?.trim() ||
+      metadata?.full_name?.trim() ||
+      email.split('@')[0] ||
+      'SharesOrbit User',
+    email,
+    phone: profile?.phone?.trim() || metadata?.phone?.trim() || undefined,
+    accountNumber: accountNumberForId(authUser.id),
   };
 }
 
@@ -89,13 +128,26 @@ async function saveSession(user: User | null): Promise<void> {
   }
 }
 
-// Demonstration-only accounts. Replace these functions with calls to a
-// real backend (Node/Express) without changing the UI layer.
+// Uses Supabase Auth when configured; otherwise keeps the original local demo
+// accounts so Expo Go and the UI continue to work without a backend.
 export const auth = {
   async signIn(email: string, password: string, rememberMe = false): Promise<AuthResult> {
-    await delay(LATENCY_MS);
-
     const normalized = normalizeEmail(email);
+
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabase!.auth.signInWithPassword({
+        email: normalized,
+        password,
+      });
+      if (error || !data.user) {
+        return { success: false, message: friendlyAuthError(error?.message ?? 'Unable to sign in.') };
+      }
+      await saveSession(await mapSupabaseUser(data.user));
+      await saveRememberedEmail(rememberMe ? normalized : null);
+      return { success: true, message: 'Signed in.' };
+    }
+
+    await delay(LATENCY_MS);
     const accounts = await readAccounts();
     const registered = accounts.find((account) => normalizeEmail(account.email) === normalized);
     const isDemo = normalized === DEMO_EMAIL && password === DEMO_PASSWORD;
@@ -115,10 +167,27 @@ export const auth = {
   },
 
   async register(fullName: string, email: string, phone: string, password: string): Promise<AuthResult> {
-    await delay(LATENCY_MS);
-
     const name = fullName.trim();
     const normalized = normalizeEmail(email);
+
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabase!.auth.signUp({
+        email: normalized,
+        password,
+        options: { data: { full_name: name, phone: phone.trim() } },
+      });
+      if (error) return { success: false, message: friendlyAuthError(error.message) };
+      if (!data.session || !data.user) {
+        return {
+          success: false,
+          message: 'Account created. Confirm your email, then sign in.',
+        };
+      }
+      await saveSession(await mapSupabaseUser(data.user));
+      return { success: true, message: `Welcome aboard, ${name.split(' ')[0]}.` };
+    }
+
+    await delay(LATENCY_MS);
     const accounts = await readAccounts();
 
     if (normalized === DEMO_EMAIL || accounts.some((account) => normalizeEmail(account.email) === normalized)) {
@@ -142,6 +211,19 @@ export const auth = {
   },
 
   async getCurrentUser(): Promise<User | null> {
+    if (isSupabaseConfigured) {
+      try {
+        const {
+          data: { user },
+          error,
+        } = await supabase!.auth.getUser();
+        if (error || !user) return null;
+        return await mapSupabaseUser(user);
+      } catch {
+        return null;
+      }
+    }
+
     const user = await storage.get<User | null>(SESSION_KEY, null);
     if (!user || typeof user !== 'object') return null;
     if (typeof user.email !== 'string' || typeof user.fullName !== 'string') return null;
@@ -156,14 +238,30 @@ export const auth = {
   },
 
   async updateProfile(fullName: string, phone: string): Promise<AuthResult> {
-    await delay(LATENCY_MS);
-
     const name = fullName.trim();
     const trimmedPhone = phone.trim();
     if (!name) {
       return { success: false, message: 'Please enter your full name.' };
     }
 
+    if (isSupabaseConfigured) {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase!.auth.getUser();
+      if (userError || !user) {
+        return { success: false, message: 'Your session has expired. Please sign in again.' };
+      }
+      const { error } = await supabase!
+        .from('profiles')
+        .update({ full_name: name, phone: trimmedPhone })
+        .eq('id', user.id);
+      if (error) return { success: false, message: error.message };
+      await saveSession(await mapSupabaseUser(user));
+      return { success: true, message: 'Profile updated.' };
+    }
+
+    await delay(LATENCY_MS);
     const current = await storage.get<User | null>(SESSION_KEY, null);
     if (!current || typeof current !== 'object' || typeof current.email !== 'string') {
       return { success: false, message: 'Your session has expired. Please sign in again.' };
@@ -179,8 +277,6 @@ export const auth = {
 
     await saveSession(nextUser);
 
-    // Keep a registered account in sync so the new name/phone survive
-    // signing out and back in. Demo accounts only have a session record.
     const accounts = await readAccounts();
     const matchIndex = accounts.findIndex((account) => normalizeEmail(account.email) === email);
     if (matchIndex >= 0) {
@@ -202,11 +298,23 @@ export const auth = {
   },
 
   async signOut(): Promise<void> {
+    if (isSupabaseConfigured) {
+      await supabase!.auth.signOut();
+    }
     await saveSession(null);
     await saveRememberedEmail(null);
   },
 
   async requestPasswordReset(email: string): Promise<AuthResult> {
+    if (isSupabaseConfigured) {
+      const { error } = await supabase!.auth.resetPasswordForEmail(normalizeEmail(email));
+      if (error) return { success: false, message: friendlyAuthError(error.message) };
+      return {
+        success: true,
+        message: `If an account exists for ${email.trim()}, reset instructions are on the way.`,
+      };
+    }
+
     await delay(LATENCY_MS);
     return {
       success: true,

@@ -352,7 +352,7 @@ export default function HomeScreen() {
                       values={intradayValues(holding.stockId)}
                       reduceMotion={reduceMotion}
                       width={cardWidth}
-                      onPress={() => router.push({ pathname: '/holding/[stockId]', params: { stockId: holding.id } })}
+                      onPress={() => router.push({ pathname: '/holding/[stockId]', params: { stockId: holding.stockId } })}
                     />
                   );
                 })}

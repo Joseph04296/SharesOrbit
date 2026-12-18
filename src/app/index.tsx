@@ -1,45 +1,98 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { ChartLine, Coins, ShieldCheck } from 'lucide-react-native';
 
 import { Button } from '@/components';
 import { BrandMark } from '@/components/auth';
+import { OrbitVisual } from '@/components/onboarding/OrbitVisual';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { auth } from '@/services';
 import { darkColors, Spacing, createTypography } from '@/constants';
 import { useThemeStyles } from '@/theme';
 
-const heroImage = require('../../assets/images/onboarding.jpg');
-
 /**
- * What the hero promises, in the product's own words: real exchange data,
- * broker-executed instructions, and everything priced in kwacha.
- */
-const HERO_FACTS = [
-  { icon: ChartLine, label: 'MSE market data' },
-  { icon: ShieldCheck, label: 'Broker executed' },
-  { icon: Coins, label: 'Priced in MWK' },
-] as const;
-
-/**
- * Onboarding always uses the dark brand palette: the hero artwork and the
- * white wordmark are designed for a near-black canvas, so forcing dark here
- * keeps them legible in both app themes.
+ * Onboarding always uses the dark brand palette: the orbital artwork and the
+ * wordmark are designed for a near-black canvas, so forcing dark keeps the
+ * composition legible in both app themes.
  */
 export default function OnboardingScreen() {
   const styles = useThemeStyles(createStyles);
+  const { width, height } = useWindowDimensions();
+  const reduceMotion = useReducedMotion();
+  const [busy, setBusy] = useState(false);
+
+  const [contentOpacity] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+  const [contentTranslate] = useState(() => new Animated.Value(reduceMotion ? 0 : 14));
+
+  useEffect(() => {
+    if (reduceMotion) {
+      contentOpacity.setValue(1);
+      contentTranslate.setValue(0);
+      return;
+    }
+
+    Animated.parallel([
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 700,
+        delay: 120,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(contentTranslate, {
+        toValue: 0,
+        duration: 700,
+        delay: 120,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [contentOpacity, contentTranslate, reduceMotion]);
+
   const handleGetStarted = async () => {
-    const user = await auth.getCurrentUser();
-    router.push(user ? '/home' : '/register');
+    if (busy) return;
+    setBusy(true);
+    try {
+      const user = await auth.getCurrentUser();
+      router.push(user ? '/home' : '/register');
+    } finally {
+      // Route change usually unmounts this screen; reset as a safety net.
+      setBusy(false);
+    }
   };
+
+  const handleSignIn = () => {
+    router.push('/login');
+  };
+
+  const orbitSize = Math.min(width - Spacing.lg * 2, height * 0.42, 340);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <StatusBar style="light" />
       <View style={styles.container}>
         <View style={styles.topBar}>
-          <BrandMark height={32} onDark />
+          <BrandMark height={30} onDark />
+          <Pressable
+            onPress={() => void handleGetStarted()}
+            accessibilityRole="button"
+            accessibilityLabel="Skip onboarding"
+            hitSlop={8}
+            style={({ pressed }) => [styles.skipButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.skipText}>Skip</Text>
+          </Pressable>
         </View>
 
         <ScrollView
@@ -47,51 +100,45 @@ export default function OnboardingScreen() {
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
-          <View style={styles.heroWrap}>
-            <View style={styles.heroCard}>
-              <Image
-                source={heroImage}
-                style={styles.hero}
-                resizeMode="cover"
-                accessible
-                accessibilityLabel="Investor reviewing market performance on a phone"
-              />
-              <View style={styles.heroFacts}>
-                {HERO_FACTS.map((fact, index) => {
-                  const Icon = fact.icon;
-                  return (
-                    <View
-                      key={fact.label}
-                      style={[styles.heroFact, index > 0 && styles.heroFactDivider]}
-                    >
-                      <Icon size={16} color={darkColors.accent.mint} strokeWidth={1.8} />
-                      <Text style={styles.heroFactLabel}>{fact.label}</Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
+          <View style={styles.visualWrap}>
+            <OrbitVisual size={orbitSize} />
           </View>
 
-          <Text style={styles.headline}>Invest Smarter, Grow Faster</Text>
-          <Text style={styles.subheading}>
-            Trade stocks, monitor market trends, and get expert insights, all from a single
-            powerful platform
-          </Text>
+          <Animated.View
+            style={[
+              styles.copyBlock,
+              { opacity: contentOpacity, transform: [{ translateY: contentTranslate }] },
+            ]}
+          >
+            <Text style={styles.headline}>Invest in your future.</Text>
+            <Text style={styles.subheading}>
+              Discover opportunities. Follow the market. Build your investment journey with SharesOrbit.
+            </Text>
+          </Animated.View>
         </ScrollView>
 
-        <View style={styles.footer}>
-          <Button title="Get Started" onPress={handleGetStarted} style={styles.button} />
+        <Animated.View
+          style={[
+            styles.footer,
+            { opacity: contentOpacity, transform: [{ translateY: contentTranslate }] },
+          ]}
+        >
+          <Button
+            title="Get started"
+            onPress={() => void handleGetStarted()}
+            loading={busy}
+            style={styles.button}
+          />
           <Pressable
-            onPress={() => router.push('/login')}
+            onPress={handleSignIn}
             accessibilityRole="button"
-            accessibilityLabel="Log in to your account"
-            style={({ pressed }) => [styles.loginRow, pressed && styles.pressed]}
+            accessibilityLabel="Sign in to your account"
+            style={({ pressed }) => [styles.signInRow, pressed && styles.pressed]}
           >
-            <Text style={styles.loginPrompt}>Already have an account? </Text>
-            <Text style={styles.loginLink}>Login</Text>
+            <Text style={styles.signInPrompt}>Already have an account? </Text>
+            <Text style={styles.signInLink}>Sign in</Text>
           </Pressable>
-        </View>
+        </Animated.View>
       </View>
     </SafeAreaView>
   );
@@ -100,6 +147,7 @@ export default function OnboardingScreen() {
 const createStyles = () => {
   const colors = darkColors;
   const typography = createTypography(colors);
+
   return StyleSheet.create({
     safeArea: {
       flex: 1,
@@ -112,90 +160,79 @@ const createStyles = () => {
       paddingBottom: Spacing.lg,
     },
     topBar: {
-      alignItems: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
       paddingVertical: Spacing.sm,
+      minHeight: 48,
+    },
+    skipButton: {
+      paddingVertical: Spacing.xs,
+      paddingHorizontal: Spacing.xs,
+    },
+    skipText: {
+      ...typography.label,
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.text.secondary,
     },
     content: {
       flexGrow: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingTop: Spacing.md,
+      paddingTop: Spacing.sm,
       paddingBottom: Spacing.lg,
     },
-    heroWrap: {
-      width: '100%',
-      maxWidth: 320,
-      alignSelf: 'center',
+    visualWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
       marginBottom: Spacing.lg,
     },
-    heroCard: {
-      borderRadius: 20,
-      overflow: 'hidden',
-      backgroundColor: colors.surface.subtle,
-      borderWidth: 1,
-      borderColor: colors.border.light,
-    },
-    hero: {
-      width: '100%',
-      height: 232,
-    },
-    heroFacts: {
-      flexDirection: 'row',
-      alignItems: 'stretch',
-      paddingVertical: Spacing.sm + 2,
-    },
-    heroFact: {
-      flex: 1,
+    copyBlock: {
       alignItems: 'center',
-      justifyContent: 'flex-start',
-      gap: Spacing.xs + 2,
       paddingHorizontal: Spacing.xs,
-    },
-    heroFactDivider: {
-      borderLeftWidth: 1,
-      borderLeftColor: colors.border.light,
-    },
-    heroFactLabel: {
-      ...typography.labelSmall,
-      fontSize: 11,
-      lineHeight: 14,
-      letterSpacing: 0.2,
-      textAlign: 'center',
-      color: colors.text.secondary,
     },
     headline: {
       ...typography.h1,
       textAlign: 'center',
-      maxWidth: 320,
+      maxWidth: 340,
     },
     subheading: {
       ...typography.body,
+      fontSize: 15,
+      lineHeight: 24,
       textAlign: 'center',
-      marginTop: Spacing.sm + 2,
+      marginTop: Spacing.sm + 4,
       maxWidth: 340,
+      color: colors.text.secondary,
     },
     footer: {
       gap: Spacing.md,
+      paddingTop: Spacing.sm,
     },
     button: {
       width: '100%',
     },
-    loginRow: {
+    signInRow: {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
       paddingVertical: Spacing.xs,
     },
-    pressed: {
-      opacity: 0.75,
-    },
-    loginPrompt: {
+    signInPrompt: {
       ...typography.body,
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.text.secondary,
     },
-    loginLink: {
+    signInLink: {
       ...typography.link,
       fontSize: 14,
+      lineHeight: 20,
+      color: colors.secondary[700],
+    },
+    pressed: {
+      opacity: 0.72,
     },
   });
 };

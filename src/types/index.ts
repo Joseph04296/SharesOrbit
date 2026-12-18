@@ -69,7 +69,7 @@ export interface Activity {
   status: 'completed' | 'pending';
 }
 
-export type OrderStatus = 'pending' | 'executed' | 'cancelled';
+export type OrderStatus = 'pending' | 'approved' | 'executed' | 'rejected' | 'cancelled';
 
 export interface Order {
   id: string;
@@ -80,6 +80,11 @@ export interface Order {
   currency: string;
   status: OrderStatus;
   date: string;
+  companyName?: string;
+  clientName?: string;
+  clientEmail?: string;
+  brokerNote?: string;
+  updatedAt?: string;
 }
 
 export interface AppNotification {
