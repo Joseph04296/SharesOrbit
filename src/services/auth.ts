@@ -69,6 +69,22 @@ function friendlyAuthError(message: string): string {
   return message;
 }
 
+type ProfileRole = 'client' | 'broker';
+
+async function getProfileRole(userId: string): Promise<ProfileRole | null> {
+  const { data } = await supabase!
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .maybeSingle();
+  const role = (data as { role?: string | null } | null)?.role;
+  return role === 'broker' || role === 'client' ? role : null;
+}
+
+async function isBrokerAccount(userId: string): Promise<boolean> {
+  return (await getProfileRole(userId)) === 'broker';
+}
+
 async function mapSupabaseUser(authUser: SupabaseAuthUser): Promise<User> {
   const metadata = authUser.user_metadata as { full_name?: string; phone?: string } | undefined;
   const { data } = await supabase!
@@ -141,6 +157,14 @@ export const auth = {
       });
       if (error || !data.user) {
         return { success: false, message: friendlyAuthError(error?.message ?? 'Unable to sign in.') };
+      }
+      if (await isBrokerAccount(data.user.id)) {
+        await supabase!.auth.signOut();
+        await saveSession(null);
+        return {
+          success: false,
+          message: 'This broker account is for the broker console. Use a client account to sign in to the mobile app.',
+        };
       }
       await saveSession(await mapSupabaseUser(data.user));
       await saveRememberedEmail(rememberMe ? normalized : null);
@@ -218,6 +242,11 @@ export const auth = {
           error,
         } = await supabase!.auth.getUser();
         if (error || !user) return null;
+        if (await isBrokerAccount(user.id)) {
+          await supabase!.auth.signOut();
+          await saveSession(null);
+          return null;
+        }
         return await mapSupabaseUser(user);
       } catch {
         return null;

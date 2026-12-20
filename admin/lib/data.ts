@@ -53,6 +53,17 @@ export interface StatusEvent {
   created_at: string
 }
 
+export interface ReferenceStock {
+  id: string
+  symbol: string
+  name: string
+  price: number
+  change: number
+  change_percent: number
+  currency: string
+  updated_at: string
+}
+
 /**
  * Broker identity comes from public environment values when configured. The
  * fallbacks keep the console usable before a deployment is wired up.
@@ -111,8 +122,10 @@ export const initialHistory: StatusEvent[] = [
 
 export const formatMWK = (value: number) => `MWK ${new Intl.NumberFormat('en-MW', { maximumFractionDigits: 0 }).format(value)}`
 export const formatDate = (value: string) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value))
+export const formatOrderRef = (id: string) => `SO-${id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}`
 
 const ORDER_COLUMNS = 'id, user_id, client_name, client_email, symbol, company_name, type, units, price, currency, estimated_total, status, broker_note, created_at, updated_at'
+const STOCK_COLUMNS = 'id, symbol, name, price, change, change_percent, currency, updated_at'
 
 interface OrderRow {
   id: string
@@ -139,6 +152,17 @@ interface ProfileRow {
   phone: string | null
   role: 'broker' | 'client'
   created_at: string
+}
+
+interface StockRow {
+  id: string
+  symbol: string
+  name: string | null
+  price: number | string
+  change: number | string
+  change_percent: number | string
+  currency: string | null
+  updated_at: string
 }
 
 function isOrderStatus(value: unknown): value is OrderStatus {
@@ -174,6 +198,19 @@ function mapProfile(row: ProfileRow): Profile {
     phone: row.phone || '',
     role: row.role,
     created_at: row.created_at,
+  }
+}
+
+function mapStock(row: StockRow): ReferenceStock {
+  return {
+    id: row.id,
+    symbol: row.symbol,
+    name: row.name || '',
+    price: Number(row.price),
+    change: Number(row.change),
+    change_percent: Number(row.change_percent),
+    currency: row.currency || '',
+    updated_at: row.updated_at,
   }
 }
 
@@ -252,6 +289,17 @@ export const brokerDataService = {
         created_at: row.created_at,
       }]
     })
+  },
+
+  async listStocks(): Promise<ReferenceStock[]> {
+    if (!isSupabaseConfigured) return []
+    const client = requireSupabase()
+    const { data, error } = await client
+      .from('stocks')
+      .select(STOCK_COLUMNS)
+      .order('symbol', { ascending: true })
+    if (error) throw new Error(error.message)
+    return ((data ?? []) as StockRow[]).map(mapStock)
   },
 
   async getCurrentBroker(): Promise<Profile | null> {

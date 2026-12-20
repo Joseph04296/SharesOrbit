@@ -32,6 +32,7 @@ import {
 import { Button, Card, CompanyLogo, ContentContainer, OrderStatusBadge } from '@/components/ui';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { api, mockPortfolio, mockPortfolioSummary, mockStocks } from '@/services';
+import { isSupabaseConfigured } from '@/services/supabase';
 import type { Order, Stock } from '@/types';
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
@@ -48,9 +49,8 @@ function parseOrderType(value: string | string[] | undefined): OrderType {
   return readParam(value) === 'sell' ? 'sell' : 'buy';
 }
 
-function findStock(symbol: string | string[] | undefined): Stock {
-  const value = readParam(symbol);
-  return mockStocks.find((stock) => stock.symbol.toLowerCase() === value?.toLowerCase()) ?? mockStocks[0];
+function findStock(stocks: Stock[], symbol: string | undefined): Stock {
+  return stocks.find((stock) => stock.symbol.toLowerCase() === symbol?.toLowerCase()) ?? stocks[0] ?? mockStocks[0];
 }
 
 export default function TradeScreen() {
@@ -79,10 +79,11 @@ function TradeFlow({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
 
+  const [stocks, setStocks] = useState<Stock[]>(mockStocks);
   const [orderType, setOrderType] = useState<OrderType>(initialType);
-  const [selectedStock, setSelectedStock] = useState<Stock>(findStock(initialSymbol));
+  const [selectedStock, setSelectedStock] = useState<Stock>(findStock(mockStocks, initialSymbol));
   const [units, setUnits] = useState('');
-  const [priceText, setPriceText] = useState(String(findStock(initialSymbol).price));
+  const [priceText, setPriceText] = useState(String(findStock(mockStocks, initialSymbol).price));
   const [step, setStep] = useState<Step>('entry');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -90,12 +91,29 @@ function TradeFlow({
   const [search, setSearch] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    void api.getStocks().then((nextStocks) => {
+      if (!active || nextStocks.length === 0) return;
+      setStocks(nextStocks);
+      setSelectedStock((current) => {
+        const next = findStock(nextStocks, current.symbol ?? initialSymbol);
+        setPriceText((currentPrice) => (currentPrice === String(current.price) ? String(next.price) : currentPrice));
+        return next;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialSymbol]);
+
   const holdings = mockPortfolio;
   const heldStocks = useMemo(
-    () => mockStocks.filter((s) => holdings.some((h) => h.stockId === s.id)),
-    [holdings]
+    () => stocks.filter((s) => holdings.some((h) => h.stockId === s.id || h.symbol === s.symbol)),
+    [stocks, holdings]
   );
-  const list = orderType === 'sell' ? heldStocks : mockStocks;
+  const list = orderType === 'sell' ? heldStocks : stocks;
   const filteredList = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return list;
@@ -216,8 +234,14 @@ function TradeFlow({
       setSubmittedOrder(order);
       setStep('confirmation');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    } catch {
-      setError('Unable to submit the instruction. Please try again.');
+    } catch (submissionError) {
+      const message = submissionError instanceof Error ? submissionError.message : '';
+      const roleMismatch = /row-level security|permission denied|violates row/i.test(message);
+      setError(
+        roleMismatch
+          ? 'That account cannot submit instructions. Sign in on the phone with a client account; the broker account is for the admin console.'
+          : message || 'Unable to submit the instruction. Please try again.',
+      );
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     } finally {
       setSubmitting(false);
@@ -283,6 +307,18 @@ function TradeFlow({
                 ? 'Your instruction has been recorded for broker review.'
                 : 'Submit a buy or sell instruction to your licensed stockbroker.'}
             </Text>
+
+            <View style={styles.workspacePill}>
+              <View
+                style={[
+                  styles.workspaceDot,
+                  { backgroundColor: isSupabaseConfigured ? colors.accent.mint : colors.text.muted },
+                ]}
+              />
+              <Text style={styles.workspaceText}>
+                {isSupabaseConfigured ? 'Shared workspace' : 'Local workspace'}
+              </Text>
+            </View>
 
             <StepTransition transitionKey={step} reduceMotion={reduceMotion}>
             {step === 'confirmation' && submittedOrder ? (
@@ -827,6 +863,22 @@ const createStyles = ({ colors, typography }: ThemeTokens) =>
   stepLabel: { marginLeft: 'auto', ...typography.labelSmall, letterSpacing: 0.4, color: colors.text.muted },
   title: { ...typography.screenTitle, fontSize: 24, lineHeight: 30 },
   subtitle: { ...typography.body, fontSize: 14, lineHeight: 20, marginTop: 6, marginBottom: Spacing.lg },
+  workspacePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.md,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Radius.full,
+    backgroundColor: colors.surface.muted,
+    borderWidth: 1,
+    borderColor: colors.border.light,
+  },
+  workspaceDot: { width: 6, height: 6, borderRadius: 3 },
+  workspaceText: { ...typography.labelSmall, fontSize: 10, letterSpacing: 0.6, color: colors.text.muted },
 
   segment: {
     flexDirection: 'row',

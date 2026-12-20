@@ -5,8 +5,8 @@ import {
   mockMarketIndex,
   mockPortfolio,
   mockPortfolioSummary,
-  mockStocks,
 } from './mockData';
+import { getStocks } from './market';
 
 /** Short delay keeps the demo loading states visible without a backend. */
 function respond<T>(data: T): Promise<T> {
@@ -21,7 +21,7 @@ export const dashboardService = {
     return respond(mockMarketIndex);
   },
   getWatchlist(): Promise<Stock[]> {
-    return respond(mockStocks);
+    return getStocks();
   },
   getActivities(): Promise<Activity[]> {
     return respond(mockActivities);

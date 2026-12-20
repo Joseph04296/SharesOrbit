@@ -1,5 +1,6 @@
 import { Order, OrderStatus, Stock, PortfolioHolding, Statement, Transaction } from '@/types';
-import { mockStocks, mockPortfolio, mockStatements, mockTransactions } from './mockData';
+import { mockPortfolio, mockStatements, mockTransactions } from './mockData';
+import { getStocks } from './market';
 import { NewOrder, orderStore } from './orders';
 
 const LATENCY_MS = 400;
@@ -11,7 +12,7 @@ function delay(ms: number) {
 export const api = {
   async getStocks(): Promise<Stock[]> {
     await delay(LATENCY_MS);
-    return mockStocks;
+    return getStocks();
   },
 
   async getPortfolio(): Promise<PortfolioHolding[]> {

@@ -7,7 +7,8 @@ SharesOrbit is an Expo / React Native (Expo Router) school-project app for the M
 - Expo SDK app using Expo Router (`src/app`), TypeScript, React Native, `react-native-svg`, AsyncStorage.
 - Theme: dark/light/system with brand mint/cyan accents and Satoshi fonts.
 - Auth uses Supabase email/password when configured (`src/services/auth.ts`); without env values it keeps the local fallback login `demo@sharesorbit.mw` / `Demo1234`.
-- Market/portfolio data is mock (`src/services/mockData.ts`).
+- Market prices read from `public.stocks` in Supabase when configured (`src/services/market.ts`), with mock fallback (`src/services/mockData.ts`) when unavailable.
+- Portfolio data remains mock (`src/services/mockData.ts`).
 - Orders are shared through Supabase when configured:
   - Types: `src/types/index.ts` (`Order`, `OrderStatus = 'pending' | 'approved' | 'executed' | 'rejected' | 'cancelled'`).
   - Store: `src/services/orders.ts` queries `public.orders`, falls back to AsyncStorage key `investlink.created-orders.v1`, and subscribes to realtime status changes.
@@ -61,9 +62,14 @@ fallback so the UI can still be reviewed.
 
 ## Supabase setup (Option B)
 
-1. Create a Supabase project and run `supabase/migrations/0001_option_b.sql` in
-   the SQL editor. This creates `profiles`, `orders`, `order_events`, RLS
-   policies, the status-history trigger, and the realtime publication entry.
+1. Create a Supabase project and run the SQL migrations in order in the SQL
+   editor:
+   - `supabase/migrations/0001_option_b.sql` — creates `profiles`, `orders`,
+     `order_events`, RLS policies, the status-history trigger, and the realtime
+     publication entry.
+   - `supabase/migrations/0002_shared_prices.sql` — creates the shared
+     `public.stocks` price table (RLS read for authenticated users, realtime
+     publication, seeded MSE stocks).
 2. Copy `.env.example` to `.env.local` in the project root, and copy
    `admin/.env.example` to `admin/.env.local`. Set `EXPO_PUBLIC_SUPABASE_URL` /
    `NEXT_PUBLIC_SUPABASE_URL` and the matching publishable key in both files.
@@ -84,6 +90,21 @@ fallback so the UI can still be reviewed.
 5. Verify the flow: a client signs in on the phone and submits a buy/sell
    instruction; the broker signs in to `admin/` on another device, approves or
    rejects it, then marks it executed; the client's Orders panel updates.
+
+### Shared prices and notifications
+
+- The mobile app reads stock prices from `public.stocks` when Supabase is
+  configured, and falls back to the built-in mock prices when Supabase is not
+  configured or the table is unavailable. To change a price, edit the row in
+  Supabase (the seed uses `ON CONFLICT (id) DO UPDATE`).
+- When a broker changes an order status, the app receives the update through
+  Supabase realtime and shows a local on-device notification (title:
+  "Instruction updated"). The app requests notification permission when the
+  Orders panel is opened. Local notifications work in Expo Go / development
+  builds; remote push notifications are not used. Web uses a no-op
+  notification service so web export still works.
+- Broker accounts cannot sign into the mobile app; they must use the broker
+  console in `admin/`.
 
 ## Option B requirement brief (for code generation)
 

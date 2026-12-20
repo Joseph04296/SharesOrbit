@@ -53,3 +53,16 @@ export function formatDate(value: string): string {
   const month = MONTHS[date.getUTCMonth()];
   return `${day} ${month} ${date.getUTCFullYear()}`;
 }
+
+/** Formats an ISO date string with time for order updates. */
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString('en-MW', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

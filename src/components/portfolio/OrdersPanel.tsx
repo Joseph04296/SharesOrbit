@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { ChevronDown } from 'lucide-react-native';
@@ -6,9 +6,11 @@ import { ChevronDown } from 'lucide-react-native';
 import { Card, EmptyState, ErrorState, Skeleton } from '@/components';
 import { CompanyLogo, OrderStatusBadge } from '@/components/ui';
 import { api, mockStocks, subscribeToOrders } from '@/services';
+import { configureOrderNotifications, notifyOrderStatusChange } from '@/services/notifications';
+import { isSupabaseConfigured } from '@/services/supabase';
 import { Radius, Spacing } from '@/constants';
 import { useThemeStyles, useTheme, type ThemeTokens } from '@/theme';
-import { formatDate, formatMwk, formatOrderRef } from '@/utils/format';
+import { formatDate, formatDateTime, formatMwk, formatOrderRef } from '@/utils/format';
 import { Order } from '@/types';
 
 function stockName(symbol: string): string {
@@ -72,7 +74,11 @@ function OrderRow({
             accent
           />
           <DetailRow label="Submitted" value={formatDate(order.date)} />
+          {order.updatedAt && order.updatedAt !== order.date ? (
+            <DetailRow label="Last updated" value={formatDateTime(order.updatedAt)} />
+          ) : null}
           <DetailRow label="Reference" value={reference} />
+          {order.brokerNote ? <DetailRow label="Broker note" value={order.brokerNote} /> : null}
           <Text style={styles.detailNotice}>
             This is an investor instruction submitted for broker review. It does not confirm
             execution or settlement.
@@ -129,6 +135,12 @@ export function OrdersPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const seenStatusesRef = useRef<Map<string, Order['status']> | null>(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    void configureOrderNotifications();
+  }, []);
 
   const loadOrders = useCallback(() => {
     let active = true;
@@ -138,10 +150,23 @@ export function OrdersPanel() {
     api
       .getOrders()
       .then((data) => {
-        if (active) {
-          setOrders(data);
-          setLoading(false);
+        if (!active) return;
+
+        if (isSupabaseConfigured) {
+          const previous = seenStatusesRef.current;
+          if (previous) {
+            for (const order of data) {
+              const previousStatus = previous.get(order.id);
+              if (previousStatus && previousStatus !== order.status) {
+                void notifyOrderStatusChange(order);
+              }
+            }
+          }
+          seenStatusesRef.current = new Map(data.map((order) => [order.id, order.status]));
         }
+
+        setOrders(data);
+        setLoading(false);
       })
       .catch(() => {
         if (active) {
